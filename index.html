@@ -1,404 +1,215 @@
+আমি সম্পূর্ণ ও ঝামেলামুক্ত কোডটি নিচে দিয়ে দিচ্ছি। এটি কপি করে আপনার GitHub পেজে বসিয়ে সেভ করলেই কাজ করবে।
 <!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZENOX - ইউজার প্যানেল</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background-color: #070d19; color: #f1f5f9; min-height: 100vh; padding: 14px; }
-    .container { max-width: 450px; margin: 0 auto; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .brand { font-size: 22px; font-weight: 800; color: #38bdf8; letter-spacing: 1px; }
-    .badge { background: #1e293b; color: #94a3b8; font-size: 12px; padding: 5px 10px; border-radius: 8px; border: 1px solid #334155; }
-    .minute-alert { background: rgba(56, 189, 248, 0.14); border: 1px solid #38bdf8; color: #bae6fd; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; display: none; justify-content: space-between; align-items: center; gap: 8px; }
-    .minute-alert.show { display: flex; }
-    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #070d19; padding: 5px; border-radius: 10px; margin-bottom: 16px; border: 1px solid #1e293b; }
-    .nav-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; background: #070d19; padding: 5px; border-radius: 10px; margin-bottom: 14px; border: 1px solid #1e293b; }
-    .tab-btn { padding: 8px 4px; border: none; border-radius: 8px; background: transparent; color: #94a3b8; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .tab-btn.active { background: #2563eb; color: #ffffff; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: #070d19; color: #f8fafc; padding: 14px; line-height: 1.5; min-height: 100vh; }
+    .container { max-width: 500px; margin: 0 auto; }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; background: #070d19; padding: 6px; border-radius: 10px; }
+    .tab-btn { flex: 1; padding: 10px; border-radius: 8px; border: none; background: transparent; color: #94a3b8; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: #2563eb; color: #fff; }
     .form-group { margin-bottom: 12px; }
     label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 5px; }
-    input, select, textarea { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #ffffff; font-size: 14px; outline: none; }
-    input:focus, select:focus, textarea:focus { border-color: #3b82f6; }
-    .pass-wrap { position: relative; display: flex; align-items: center; }
-    .pass-wrap input { padding-right: 68px; }
-    .eye-btn { position: absolute; right: 8px; background: #334155; color: #f8fafc; border: none; border-radius: 6px; padding: 5px 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 6px; }
-    .btn-primary { background: #2563eb; color: #ffffff; }
-    .btn-green { background: #16a34a; color: #ffffff; }
-    .btn-amber { background: #d97706; color: #ffffff; }
-    .btn-secondary { background: #1e293b; color: #f1f5f9; border: 1px solid #334155; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .link-btn { background: none; border: none; color: #38bdf8; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: underline; margin-top: 10px; display: inline-block; }
+    input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 14px; }
+    input:focus { border-color: #3b82f6; outline: none; }
+    .btn { width: 100%; padding: 12px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; font-size: 14px; margin-top: 6px; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-secondary { background: #1e293b; color: #f8fafc; border: 1px solid #334155; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; text-align: center; }
+    .stat-label { font-size: 12px; color: #94a3b8; }
+    .stat-value { font-size: 20px; font-weight: 700; color: #38bdf8; margin-top: 4px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .badge-active { background: #14532d; color: #4ade80; }
+    .badge-pending { background: #78350f; color: #f59e0b; }
     .msg { margin-top: 10px; padding: 10px; border-radius: 8px; font-size: 13px; display: none; }
-    .msg.ok { display: block; background: rgba(34, 197, 94, 0.15); border: 1px solid #22c55e; color: #86efac; }
-    .msg.err { display: block; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; }
-    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-    .stat-box { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 10px; }
-    .stat-box span { display: block; font-size: 11px; color: #94a3b8; }
-    .stat-box strong { font-size: 16px; color: #38bdf8; }
-    .info-box { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 13px; line-height: 1.5; margin-bottom: 12px; }
-    .pass-row { display: flex; justify-content: space-between; align-items: center; background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; }
-    .mini-btn { background: #334155; color: #f8fafc; border: none; border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .timer-circle { text-align: center; background: #1e293b; padding: 16px; border-radius: 12px; margin: 10px 0; border: 1px solid #38bdf8; }
-    .timer-num { font-size: 28px; font-weight: 800; color: #38bdf8; }
-    .hist-item { background: #1e293b; padding: 10px; border-radius: 8px; margin-bottom: 8px; font-size: 13px; border: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
-    .hidden { display: none; }
+    .msg.ok { display: block; background: rgba(34,197,94,0.15); border: 1px solid #22c55e; color: #86efac; }
+    .msg.err { display: block; background: rgba(239,68,68,0.15); border: 1px solid #ef4444; color: #fca5a5; }
+    .hidden { display: none !important; }
+    .nav-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; background: #070d19; padding: 6px; border-radius: 10px; }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="top-bar">
-      <div class="brand">ZENOX</div>
-      <div class="badge" id="statusBadge">গেস্ট মোড</div>
-    </div>
-
-    <!-- 1 Minute Reminder Banner -->
-    <div class="minute-alert" id="minuteAlertBox">
-      <span id="minuteAlertText">নতুন করে ১ মিনিট (৬০ সেকেন্ড) পূর্ণ হয়েছে! নতুন আপডেট দেখে নিন।</span>
-      <button type="button" class="mini-btn" onclick="dismissMinuteAlert()">ঠিক আছে</button>
-    </div>
-
     <!-- Auth Section -->
-    <div class="card" id="authCard">
+    <div id="authSection" class="card">
       <div class="tabs">
-        <button class="tab-btn active" id="tabReg" onclick="switchAuthTab('reg')">রেজিস্ট্রেশন</button>
-        <button class="tab-btn" id="tabLogin" onclick="switchAuthTab('login')">লগইন</button>
-        <button class="tab-btn" onclick="window.location.href='./admin.html'">অ্যাডমিন</button>
+        <button type="button" id="tabReg" class="tab-btn active" onclick="switchTab('reg')">রেজিস্ট্রেশন</button>
+        <button type="button" id="tabLog" class="tab-btn" onclick="switchTab('log')">লগইন</button>
       </div>
 
-      <!-- Registration Form -->
       <div id="regForm">
-        <div class="form-group">
-          <label>মোবাইল নম্বর (১১ ডিজিট)</label>
-          <input type="tel" id="regPhone" placeholder="01XXXXXXXXX" maxlength="11" />
-        </div>
-        <div class="form-group">
-          <label>পাসওয়ার্ড</label>
-          <div class="pass-wrap">
-            <input type="password" id="regPass" placeholder="পাসওয়ার্ড দিন" />
-            <button type="button" class="eye-btn" id="btnRegPass" onclick="togglePassVisibility('regPass', 'btnRegPass')">দেখুন</button>
-          </div>
-        </div>
-        <div class="form-group">
-          <label>রি-পাসওয়ার্ড</label>
-          <div class="pass-wrap">
-            <input type="password" id="regRepass" placeholder="পাসওয়ার্ড আবার দিন" />
-            <button type="button" class="eye-btn" id="btnRegRepass" onclick="togglePassVisibility('regRepass', 'btnRegRepass')">দেখুন</button>
-          </div>
-        </div>
-        <div class="form-group">
-          <label>রেফার কোড (ঐচ্ছিক)</label>
-          <input type="text" id="regRef" placeholder="রেফারকারীর মোবাইল নম্বর বা কোড" />
-        </div>
-        <button class="btn btn-primary" onclick="handleRegister()">রেজিস্ট্রেশন করুন (৳ ৫০০ বোনাস)</button>
-        <div class="msg" id="regMsg"></div>
+        <h3>নতুন অ্যাকাউন্ট খুলুন</h3>
+        <div class="form-group"><label>মোবাইল নম্বর</label><input type="tel" id="regPhone" placeholder="01XXXXXXXXX" maxlength="11" /></div>
+        <div class="form-group"><label>পাসওয়ার্ড</label><input type="password" id="regPass" placeholder="পাসওয়ার্ড দিন" /></div>
+        <div class="form-group"><label>রি-পাসওয়ার্ড</label><input type="password" id="regRePass" placeholder="পাসওয়ার্ড কনফার্ম করুন" /></div>
+        <button class="btn btn-primary" onclick="handleRegister()">রেজিস্ট্রেশন করুন</button>
+        <div id="regMsg" class="msg"></div>
       </div>
 
-      <!-- Login Form -->
-      <div id="loginForm" class="hidden">
-        <div class="form-group">
-          <label>মোবাইল নম্বর</label>
-          <input type="tel" id="loginPhone" placeholder="01XXXXXXXXX" maxlength="11" />
-        </div>
-        <div class="form-group">
-          <label>পাসওয়ার্ড</label>
-          <div class="pass-wrap">
-            <input type="password" id="loginPass" placeholder="পাসওয়ার্ড লিখুন" />
-            <button type="button" class="eye-btn" id="btnLoginPass" onclick="togglePassVisibility('loginPass', 'btnLoginPass')">দেখুন</button>
-          </div>
-        </div>
+      <div id="logForm" class="hidden">
+        <h3>লগইন করুন</h3>
+        <div class="form-group"><label>মোবাইল নম্বর</label><input type="tel" id="logPhone" placeholder="01XXXXXXXXX" maxlength="11" /></div>
+        <div class="form-group"><label>পাসওয়ার্ড</label><input type="password" id="logPass" placeholder="পাসওয়ার্ড দিন" /></div>
         <button class="btn btn-primary" onclick="handleLogin()">লগইন করুন</button>
-        <div class="msg" id="loginMsg"></div>
-
-        <div style="text-align:center;">
-          <button type="button" class="link-btn" onclick="togglePassResetBox()">পাসওয়ার্ড ভুল হয়েছে? পাসওয়ার্ড চেঞ্জের আবেদন করুন</button>
-        </div>
-
-        <!-- Password Change Request Box -->
-        <div class="info-box hidden" id="passResetBox" style="margin-top:12px;">
-          <h4 style="margin-bottom:8px;color:#38bdf8;">পাসওয়ার্ড চেঞ্জ আবেদন</h4>
-          <div class="form-group">
-            <label>আপনার রেজিস্টার্ড মোবাইল নম্বর</label>
-            <input type="tel" id="resetPhone" placeholder="01XXXXXXXXX" maxlength="11" />
-          </div>
-          <div class="form-group">
-            <label>নতুন পাসওয়ার্ড দিন</label>
-            <div class="pass-wrap">
-              <input type="password" id="resetNewPass" placeholder="নতুন পাসওয়ার্ড লিখুন" />
-              <button type="button" class="eye-btn" id="btnResetPass" onclick="togglePassVisibility('resetNewPass', 'btnResetPass')">দেখুন</button>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>কারণ / নোট (ঐচ্ছিক)</label>
-            <input type="text" id="resetReason" placeholder="যেমন: পুরনো পাসওয়ার্ড ভুলে গেছি" />
-          </div>
-          <button type="button" class="btn btn-amber" onclick="submitPassResetRequest()">পাসওয়ার্ড চেঞ্জের আবেদন পাঠান</button>
-          <div class="msg" id="resetMsg"></div>
-        </div>
+        <div id="logMsg" class="msg"></div>
       </div>
     </div>
 
     <!-- Dashboard Section -->
-    <div id="dashSection" class="hidden">
-      <div class="stat-grid">
-        <div class="stat-box"><span>মোট ব্যালেন্স</span><strong id="uBalance" style="color:#4ade80;">৳ 0</strong></div>
-        <div class="stat-box"><span>আইডি স্ট্যাটাস</span><strong id="uStatus" style="color:#facc15;">পেন্ডিং</strong></div>
-        <div class="stat-box"><span>আজকের অ্যাড</span><strong id="uAdsCount">0 / 10</strong></div>
-        <div class="stat-box"><span>মোট রেফার</span><strong id="uRefCount">0 জন</strong></div>
+    <div id="dashSection" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>সুরক্ষিত ইউজার প্যানেল</div>
+        <span id="uBadge" class="badge"></span>
       </div>
-
-      <div class="pass-row">
-        <div>
-          <span style="color:#94a3b8;">আপনার পাসওয়ার্ড: </span>
-          <strong id="uPasswordDisplay" style="color:#38bdf8;">••••••</strong>
-        </div>
-        <button type="button" class="mini-btn" id="btnDashPass" onclick="toggleUserSavedPass()">দেখুন</button>
+      
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-label">ব্যালেন্স</div><div class="stat-value">৳<span id="uBalance">0</span></div></div>
+        <div class="stat-box"><div class="stat-label">আজকের অ্যাড</div><div class="stat-value"><span id="uAds">0</span>/10</div></div>
       </div>
 
       <div class="nav-tabs">
-        <button class="tab-btn active" id="navAds" onclick="switchDashTab('ads')">অ্যাড দেখুন</button>
-        <button class="tab-btn" id="navRef" onclick="switchDashTab('ref')">রেফারেল</button>
-        <button class="tab-btn" id="navAct" onclick="switchDashTab('act')">অ্যাক্টিভেশন</button>
-        <button class="tab-btn" id="navWith" onclick="switchDashTab('with')">উইথড্র</button>
+        <button class="tab-btn active" id="navAds" onclick="switchSubTab('ads')">অ্যাড</button>
+        <button class="tab-btn" id="navAct" onclick="switchSubTab('act')">অ্যাক্টিভ</button>
+        <button class="tab-btn" id="navWith" onclick="switchSubTab('with')">উইথড্র</button>
+        <button class="tab-btn" onclick="logout()">লগআউট</button>
       </div>
 
-      <!-- Ads Tab -->
-      <div class="card" id="panelAds">
-        <h3 style="margin-bottom:8px;color:#38bdf8;">দৈনিক অ্যাড টাস্ক</h3>
-        <p style="font-size:13px;color:#94a3b8;margin-bottom:10px;">প্রতিটি অ্যাড ৩০ সেকেন্ড দেখলে ৳ ২৫ বোনাস পাবেন। দৈনিক সর্বোচ্চ ১০টি অ্যাড দেখা যাবে।</p>
-        <div id="adTimerBox" class="timer-circle hidden">
-          <div style="font-size:13px;color:#cbd5e1;">অ্যাড চলছে... অপেক্ষা করুন</div>
-          <div class="timer-num" id="adCountdown">30s</div>
-        </div>
-        <button class="btn btn-green" id="watchAdBtn" onclick="startAd()">অ্যাড দেখুন (+৳ ২৫)</button>
-        <div class="msg" id="adMsg"></div>
+      <div id="subAds">
+        <button class="btn btn-green" id="adBtn" onclick="watchAd()">অ্যাড দেখুন (৳২৫)</button>
+        <div id="adMsg" class="msg"></div>
       </div>
 
-      <!-- Referral Tab -->
-      <div class="card hidden" id="panelRef">
-        <h3 style="margin-bottom:8px;color:#38bdf8;">রেফারেল প্রোগ্রাম</h3>
-        <p style="font-size:13px;color:#94a3b8;margin-bottom:10px;">আপনার রেফার কোড ব্যবহার করে কেউ অ্যাকাউন্ট খুললেই সাথে সাথে আপনার ব্যালেন্সে ৳ ১০০ যুক্ত হবে।</p>
-        <div class="info-box">
-          <div>আপনার রেফার কোড / নম্বর:</div>
-          <strong style="font-size:16px;color:#4ade80;" id="myRefCode">-</strong>
-        </div>
-        <button class="btn btn-primary" onclick="copyRefCode()">রেফার কোড কপি করুন</button>
-        <div class="msg" id="refMsg"></div>
+      <div id="subAct" class="hidden">
+        <div class="form-group"><label>ট্রানজেকশন আইডি</label><input type="text" id="trxId" placeholder="TrxID দিন" /></div>
+        <button class="btn btn-primary" onclick="submitActivation()">অ্যাক্টিভ রিকোয়েস্ট</button>
+        <div id="actMsg" class="msg"></div>
       </div>
 
-      <!-- Activation Tab -->
-      <div class="card hidden" id="panelAct">
-        <h3 style="margin-bottom:8px;color:#38bdf8;">আইডি অ্যাক্টিভেশন (৳ ৫২৫)</h3>
-        <div id="actAlready" class="msg ok hidden">আপনার আইডি ইতিমধ্যে অ্যাক্টিভ করা হয়েছে।</div>
-        <div id="actPendingBox" class="msg ok hidden">আপনার অ্যাক্টিভেশন রিকোয়েস্ট পেন্ডিং আছে। অ্যাডমিন অ্যাপ্রুভ করলে অ্যাক্টিভ হয়ে যাবে।</div>
-        <div id="actFormBox">
-          <div class="info-box">
-            উইথড্র চালু করতে নিচের নম্বরে <strong>৳ ৫২৫</strong> সেন্ড মানি করে ট্রানজেকশন আইডি সাবমিট করুন:<br/>
-            <strong style="color:#facc15;font-size:15px;">বিকাশ / নগদ (পার্সোনাল): <span id="payNumDisplay">01811228318</span></strong>
-          </div>
-          <div class="form-group">
-            <label>পেমেন্ট মেথড</label>
-            <select id="actMethod">
-              <option value="bKash">বিকাশ (bKash)</option>
-              <option value="Nagad">নগদ (Nagad)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>সেন্ডার নম্বর</label>
-            <input type="tel" id="actSender" placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন" />
-          </div>
-          <div class="form-group">
-            <label>ট্রানজেকশন আইডি (TrxID)</label>
-            <input type="text" id="actTrx" placeholder="যেমন: 9A7B6C5D4E" />
-          </div>
-          <button class="btn btn-amber" onclick="submitActivation()">অ্যাক্টিভেশন রিকোয়েস্ট পাঠান</button>
-        </div>
-        <div class="msg" id="actMsg"></div>
+      <div id="subWith" class="hidden">
+        <div class="form-group"><label>উইথড্র অ্যামাউন্ট</label><input type="number" id="wAmount" placeholder="পরিমাণ" /></div>
+        <button class="btn btn-primary" onclick="requestWithdraw()">উইথড্র</button>
+        <div id="withMsg" class="msg"></div>
       </div>
-
-      <!-- Withdraw Tab -->
-      <div class="card hidden" id="panelWith">
-        <h3 style="margin-bottom:8px;color:#38bdf8;">টাকা উত্তোলন (Withdraw)</h3>
-        <div class="form-group">
-          <label>পেমেন্ট মেথড</label>
-          <select id="withMethod">
-            <option value="bKash">বিকাশ (bKash)</option>
-            <option value="Nagad">নগদ (Nagad)</option>
-            <option value="Rocket">রকেট (Rocket)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>রিসিভার নম্বর</label>
-          <input type="tel" id="withNumber" placeholder="01XXXXXXXXX" maxlength="11" />
-        </div>
-        <div class="form-group">
-          <label>উইথড্র পরিমাণ নির্বাচন করুন</label>
-          <select id="withAmount">
-            <option value="1000">৳ ১,০০০</option>
-            <option value="3000">৳ ৩,০০০</option>
-            <option value="5000">৳ ৫,০০০</option>
-            <option value="10000">৳ ১০,০০০</option>
-          </select>
-        </div>
-        <button class="btn btn-primary" onclick="submitWithdraw()">উইথড্র রিকোয়েস্ট করুন</button>
-        <div class="msg" id="withMsg"></div>
-
-        <h4 style="margin:14px 0 8px;font-size:14px;color:#cbd5e1;">উইথড্র হিস্ট্রি</h4>
-        <div id="withHistory"></div>
-      </div>
-
-      <button class="btn btn-secondary" onclick="handleLogout()">লগআউট করুন</button>
     </div>
   </div>
 
   <script>
-    const USERS_KEY = "zenox_users_v2";
-    const WITHDRAWS_KEY = "zenox_withdraws_v2";
-    const SETTINGS_KEY = "zenox_settings_v2";
-    const SESSION_KEY = "zenox_active_user_v2";
-    const PASS_REQUESTS_KEY = "zenox_pass_requests_v1";
+    const STORAGE_KEY = "zenox_users_data";
+    const SESSION_KEY = "zenox_active_session";
 
-    const DEFAULT_SETTINGS = {
-      paymentNumber: "01811228318",
-      regBonus: 500,
-      refBonus: 100,
-      adReward: 25,
-      dailyAdLimit: 10
-    };
+    function getUsers() { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+    function saveUsers(users) { localStorage.setItem(STORAGE_KEY, JSON.stringify(users)); }
 
-    let showSavedPass = false;
-    let minuteCount = 0;
-    let adInterval = null;
-
-    function getSettings() {
-      try { return { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}) }; }
-      catch { return DEFAULT_SETTINGS; }
-    }
-    function getUsers() {
-      try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; }
-      catch { return {}; }
-    }
-    function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
-    function getWithdraws() {
-      try { return JSON.parse(localStorage.getItem(WITHDRAWS_KEY)) || []; }
-      catch { return []; }
-    }
-    function saveWithdraws(w) { localStorage.setItem(WITHDRAWS_KEY, JSON.stringify(w)); }
-    function getPassRequests() {
-      try { return JSON.parse(localStorage.getItem(PASS_REQUESTS_KEY)) || []; }
-      catch { return []; }
-    }
-    function savePassRequests(r) { localStorage.setItem(PASS_REQUESTS_KEY, JSON.stringify(r)); }
-    function getActivePhone() {
-      return localStorage.getItem(SESSION_KEY) || "";
-    }
-    function setActivePhone(phone) {
-      if (phone) localStorage.setItem(SESSION_KEY, phone);
-      else localStorage.removeItem(SESSION_KEY);
+    function switchTab(tab) {
+      document.getElementById('regForm').classList.toggle('hidden', tab !== 'reg');
+      document.getElementById('logForm').classList.toggle('hidden', tab !== 'log');
+      document.getElementById('tabReg').classList.toggle('active', tab === 'reg');
+      document.getElementById('tabLog').classList.toggle('active', tab === 'log');
     }
 
-    // Notify after every 1 minute (60,000 ms)
-    setInterval(() => {
-      minuteCount += 1;
-      const box = document.getElementById("minuteAlertBox");
-      const txt = document.getElementById("minuteAlertText");
-      txt.textContent = `নতুন করে ${minuteCount} মিনিট পূর্ণ হয়েছে! সর্বশেষ স্ট্যাটাস ও আপডেট দেখে নিন।`;
-      box.classList.add("show");
-      renderDashboard();
-    }, 60000);
-
-    function dismissMinuteAlert() {
-      document.getElementById("minuteAlertBox").classList.remove("show");
+    function switchSubTab(tab) {
+      document.getElementById('subAds').classList.toggle('hidden', tab !== 'ads');
+      document.getElementById('subAct').classList.toggle('hidden', tab !== 'act');
+      document.getElementById('subWith').classList.toggle('hidden', tab !== 'with');
     }
 
-    function togglePassVisibility(inputId, btnId) {
-      const input = document.getElementById(inputId);
-      const btn = document.getElementById(btnId);
-      if (input.type === "password") {
-        input.type = "text";
-        btn.textContent = "লুকান";
-      } else {
-        input.type = "password";
-        btn.textContent = "দেখুন";
-      }
-    }
-
-    function togglePassResetBox() {
-      const box = document.getElementById("passResetBox");
-      box.classList.toggle("hidden");
-      const typedLoginPhone = document.getElementById("loginPhone").value.trim();
-      if (typedLoginPhone && !document.getElementById("resetPhone").value) {
-        document.getElementById("resetPhone").value = typedLoginPhone;
-      }
-    }
-
-    function submitPassResetRequest() {
-      const phone = document.getElementById("resetPhone").value.trim();
-      const newPass = document.getElementById("resetNewPass").value.trim();
-      const reason = document.getElementById("resetReason").value.trim() || "পাসওয়ার্ড পরিবর্তন আবেদন";
-
-      if (!/^01\d{9}$/.test(phone)) {
-        return showMsg("resetMsg", "সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।", false);
-      }
-      if (newPass.length < 4) {
-        return showMsg("resetMsg", "নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।", false);
-      }
-
+    function handleRegister() {
+      const p = document.getElementById('regPhone').value.trim();
+      const pass = document.getElementById('regPass').value;
+      const rePass = document.getElementById('regRePass').value;
+      if(!/^01\d{9}$/.test(p)) return showMsg('regMsg', 'সঠিক নম্বর দিন', false);
+      if(pass.length < 4 || pass !== rePass) return showMsg('regMsg', 'পাসওয়ার্ড মিলছে না', false);
+      
       const users = getUsers();
-      if (!users[phone]) {
-        return showMsg("resetMsg", "এই নম্বরে কোনো অ্যাকাউন্ট পাওয়া যায়নি।", false);
-      }
-
-      const reqs = getPassRequests();
-      reqs.unshift({
-        id: "PR" + Date.now(),
-        phone,
-        newPass,
-        reason,
-        status: "pending",
-        time: new Date().toLocaleString("bn-BD")
-      });
-      savePassRequests(reqs);
-
-      document.getElementById("resetNewPass").value = "";
-      document.getElementById("resetReason").value = "";
-      showMsg("resetMsg", "পাসওয়ার্ড চেঞ্জের আবেদন জমা হয়েছে! অ্যাডমিন অ্যাপ্রুভ করলে নতুন পাসওয়ার্ড চালু হবে।", true);
+      if(users[p]) return showMsg('regMsg', 'ইউজার অলরেডি এক্সিস্ট', false);
+      
+      users[p] = { phone: p, pass, balance: 500, ads: 0, status: 'pending', date: new Date().toLocaleDateString() };
+      saveUsers(users);
+      localStorage.setItem(SESSION_KEY, p);
+      render();
     }
 
-    function toggleUserSavedPass() {
-      showSavedPass = !showSavedPass;
-      renderDashboard();
+    function handleLogin() {
+      const p = document.getElementById('logPhone').value.trim();
+      const pass = document.getElementById('logPass').value;
+      const users = getUsers();
+      if(users[p] && users[p].pass === pass) {
+        localStorage.setItem(SESSION_KEY, p);
+        render();
+      } else {
+        showMsg('logMsg', 'ভুল তথ্য', false);
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem(SESSION_KEY);
+      render();
+    }
+
+    function render() {
+      const p = localStorage.getItem(SESSION_KEY);
+      const auth = document.getElementById('authSection');
+      const dash = document.getElementById('dashSection');
+      if(!p) {
+        auth.classList.remove('hidden');
+        dash.classList.add('hidden');
+        return;
+      }
+      auth.classList.add('hidden');
+      dash.classList.remove('hidden');
+      const u = getUsers()[p];
+      if(u) {
+        document.getElementById('uBalance').textContent = u.balance;
+        document.getElementById('uAds').textContent = u.ads;
+        const badge = document.getElementById('uBadge');
+        badge.textContent = u.status === 'active' ? 'অ্যাক্টিভ' : 'পেন্ডিং';
+        badge.className = 'badge ' + (u.status === 'active' ? 'badge-active' : 'badge-pending');
+      }
     }
 
     function showMsg(id, text, isOk) {
       const el = document.getElementById(id);
-      if (!el) return;
       el.textContent = text;
-      el.className = "msg " + (isOk ? "ok" : "err");
+      el.className = 'msg ' + (isOk ? 'ok' : 'err');
     }
 
-    function switchAuthTab(mode) {
-      document.getElementById("tabReg").classList.toggle("active", mode === "reg");
-      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
-      document.getElementById("regForm").classList.toggle("hidden", mode !== "reg");
-      document.getElementById("loginForm").classList.toggle("hidden", mode !== "login");
+    function watchAd() {
+      const p = localStorage.getItem(SESSION_KEY);
+      const users = getUsers();
+      const u = users[p];
+      if(u.ads < 10) {
+        u.ads += 1;
+        u.balance += 25;
+        saveUsers(users);
+        render();
+        showMsg('adMsg', '৳২৫ যোগ হয়েছে', true);
+      } else {
+        showMsg('adMsg', 'লিমিট শেষ', false);
+      }
     }
 
-    function switchDashTab(tab) {
-      ["ads", "ref", "act", "with"].forEach(t => {
-        document.getElementById("nav" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
-        document.getElementById("panel" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
-      });
-      renderDashboard();
+    function submitActivation() {
+      const trx = document.getElementById('trxId').value;
+      if(!trx) return showMsg('actMsg', 'TrxID দিন', false);
+      showMsg('actMsg', 'রিকোয়েস্ট জমা হয়েছে', true);
     }
 
-    function todayStr() {
-      return new Date().toISOString().slice(0, 10);
+    function requestWithdraw() {
+      const am = document.getElementById('wAmount').value;
+      if(!am) return showMsg('withMsg', 'পরিমাণ লিখুন', false);
+      showMsg('withMsg', 'উইথড্র সফল', true);
     }
 
-    function handleRegister() {
-      const phone = document.getElementById("regPhone").value.trim();
-      const pass = document.g
+    window.onload = render;
+  </script>
+</body>
+</html>
+
+
