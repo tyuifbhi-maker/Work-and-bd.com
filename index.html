@@ -23,7 +23,7 @@
     .stat-box { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px; text-align: center; }
     .stat-label { font-size: 12px; color: #94a3b8; }
     .stat-value { font-size: 20px; font-weight: 700; color: #38bdf8; margin-top: 4px; }
-    .form-group { margin-bottom: 12px; }
+        .form-group { margin-bottom: 12px; }
     label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; }
     input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 14px; }
     input:focus, select:focus { outline: none; border-color: #38bdf8; }
@@ -31,6 +31,7 @@
     .btn-primary { background: #2563eb; color: #fff; }
     .btn-success { background: #16a34a; color: #fff; }
     .btn-danger { background: #dc2626; color: #fff; }
+    .btn-sm { width: auto; padding: 7px 11px; font-size: 12px; border-radius: 8px; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .msg { font-size: 13px; margin-top: 10px; text-align: center; min-height: 18px; }
@@ -60,10 +61,14 @@
     .copy-mini-btn { background: #2563eb; color: #fff; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .preview-img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 10px; border: 1px solid #334155; margin-top: 8px; background: #0b1220; }
     .admin-item { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-    .admin-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .admin-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .menu-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .menu-row-btn { width: 100%; background: #0f172a; border: 1px solid #334155; color: #f8fafc; padding: 12px 14px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .menu-row-btn.active { border-color: #38bdf8; color: #38bdf8; }
+    .inline-edit-row { display: flex; gap: 8px; margin-top: 8px; }
   </style>
 </head>
-  <body>
+<body>
 
   <header class="top-header">
     <div class="brand">ZENOX</div>
@@ -193,8 +198,8 @@
             </div>
           </div>
         </div>
-      </div>
-            <!-- Earn Tab -->
+  </div>
+        <!-- Earn Tab -->
       <div id="tab-earn" class="tab-content hidden">
         <div class="card">
           <h3 style="margin-bottom: 10px; font-size: 16px;">নিয়মিত কাজ করে টাকা আয় করুন</h3>
@@ -258,25 +263,63 @@
       </div>
     </section>
 
-    <!-- Admin Panel Section -->
+    <!-- Full Admin Panel Section -->
     <section id="adminSection" class="card hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:17px; color:#38bdf8;">অ্যাডমিন প্যানেল</h3>
-        <button class="btn" style="width:auto; padding:6px 12px; font-size:12px;" type="button" onclick="toggleAdminView()">ব্যাক</button>
+        <h3 style="font-size:17px; color:#38bdf8;">ZENOX অ্যাডমিন কন্ট্রোল</h3>
+        <button class="btn btn-sm" type="button" onclick="toggleAdminView()">ব্যাক</button>
       </div>
 
       <div id="adminLoginBox">
         <div class="form-group">
           <label for="adminPassInput">অ্যাডমিন পাসওয়ার্ড</label>
-          <input type="password" id="adminPassInput" placeholder="অ্যাডমিন পাসওয়ার্ড দিন (ডিফল্ট: admin123)" />
+          <input type="password" id="adminPassInput" placeholder="পাসওয়ার্ড লিখুন (admin123)" />
         </div>
         <button class="btn btn-primary" type="button" onclick="loginAdminPanel()">অ্যাডমিন প্যানেলে প্রবেশ করুন</button>
         <div id="adminLoginMsg" class="msg"></div>
       </div>
 
       <div id="adminDashboardBox" class="hidden">
-        <h4 style="font-size:15px; margin-bottom:10px; color:#fbbf24;">অ্যাক্টিভেশন রিকোয়েস্ট (৳৫২৫)</h4>
-        <div id="adminActivationList"></div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">মোট ইউজার</div>
+            <div class="stat-value" id="admTotalUsers">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">পেন্ডিং রিকোয়েস্ট</div>
+            <div class="stat-value" id="admPendingCount">0</div>
+          </div>
+        </div>
+
+        <div class="menu-stack">
+          <button class="menu-row-btn active" type="button" data-adm="users" onclick="switchAdminSection('users')">
+            <span>সব ইউজার রিপোর্ট ও অ্যাকাউন্ট নিয়ন্ত্রণ</span>
+            <span>&gt;</span>
+          </button>
+          <button class="menu-row-btn" type="button" data-adm="activations" onclick="switchAdminSection('activations')">
+            <span>অ্যাক্টিভেশন রিকোয়েস্ট (৳৫২৫ ও স্ক্রিনশট)</span>
+            <span>&gt;</span>
+          </button>
+          <button class="menu-row-btn" type="button" data-adm="withdraws" onclick="switchAdminSection('withdraws')">
+            <span>উইথড্র রিকোয়েস্ট ও অনুমোদন</span>
+            <span>&gt;</span>
+          </button>
+        </div>
+
+        <div id="adm-panel-users" class="adm-panel-content">
+          <h4 style="font-size:15px; margin-bottom:10px; color:#38bdf8;">রেজিস্টার্ড ইউজার তালিকা</h4>
+          <div id="adminUsersList"></div>
+        </div>
+
+        <div id="adm-panel-activations" class="adm-panel-content hidden">
+          <h4 style="font-size:15px; margin-bottom:10px; color:#fbbf24;">অ্যাক্টিভেশন রিকোয়েস্ট (৳৫২৫)</h4>
+          <div id="adminActivationList"></div>
+        </div>
+
+        <div id="adm-panel-withdraws" class="adm-panel-content hidden">
+          <h4 style="font-size:15px; margin-bottom:10px; color:#4ade80;">উইথড্র রিকোয়েস্ট তালিকা</h4>
+          <div id="adminWithdrawList"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -295,13 +338,13 @@
     <button class="nav-item" type="button" data-tab="refer" onclick="switchTabNav('refer')"><span class="nav-icon">👥</span>Refer</button>
     <button class="nav-item" type="button" data-tab="withdraw" onclick="switchTabNav('withdraw')"><span class="nav-icon">💳</span>Withdraw</button>
     <button class="nav-item" type="button" data-tab="profile" onclick="switchTabNav('profile')"><span class="nav-icon">👤</span>Profile</button>
-  </nav>
-    <script>
+                                              </nav>
+            <script>
     (function () {
-      const STORAGE_KEY = "zenox_users_data_v4";
-      const SESSION_KEY = "zenox_active_session_v4";
-      const WITHDRAWS_KEY = "zenox_withdraws_data_v4";
-      const ACTIVATIONS_KEY = "zenox_activations_data_v4";
+      const STORAGE_KEY = "zenox_users_data_v5";
+      const SESSION_KEY = "zenox_active_session_v5";
+      const WITHDRAWS_KEY = "zenox_withdraws_data_v5";
+      const ACTIVATIONS_KEY = "zenox_activations_data_v5";
       const PAYMENT_NUMBER = "01811228318";
       const ADMIN_PASS = "admin123";
 
@@ -309,6 +352,7 @@
       let currentTaskType = "";
       let selectedScreenshotData = "";
       let isAdminAuthenticated = false;
+      let activeAdminSubTab = "users";
 
       function getUsers() {
         try {
@@ -488,7 +532,7 @@
           document.getElementById("dashSection")?.classList.add("hidden");
           document.getElementById("bottomNav")?.classList.add("hidden");
           if (isAdminAuthenticated) {
-            renderAdminActivations();
+            renderAdminAll();
           }
         } else {
           adminSec.classList.add("hidden");
@@ -503,10 +547,22 @@
           isAdminAuthenticated = true;
           document.getElementById("adminLoginBox")?.classList.add("hidden");
           document.getElementById("adminDashboardBox")?.classList.remove("hidden");
-          renderAdminActivations();
+          renderAdminAll();
         } else {
           showMsg("adminLoginMsg", "অ্যাডমিন পাসওয়ার্ড ভুল হয়েছে।", false);
         }
+      };
+
+      window.switchAdminSection = function (subTab) {
+        activeAdminSubTab = subTab;
+        document.querySelectorAll(".menu-row-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-adm") === subTab);
+        });
+        ["users", "activations", "withdraws"].forEach((name) => {
+          const panel = document.getElementById("adm-panel-" + name);
+          if (panel) panel.classList.toggle("hidden", name !== subTab);
+        });
+        renderAdminAll();
       };
 
       window.decideActivation = function (reqId, decision) {
@@ -523,46 +579,169 @@
           saveUsers(users);
         }
 
-        renderAdminActivations();
+        renderAdminAll();
         renderApp();
       };
 
-      function renderAdminActivations() {
-        const listEl = document.getElementById("adminActivationList");
-        if (!listEl) return;
+      window.decideWithdraw = function (wId, decision) {
+        const withdraws = getWithdraws();
+        const targetW = withdraws.find((w) => String(w.id) === String(wId));
+        if (!targetW || targetW.status !== "pending") return;
 
-        const activations = getActivations();
-        if (!activations.length) {
-          listEl.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:13px; padding:14px;">কোনো অ্যাক্টিভেশন রিকোয়েস্ট নেই।</div>';
-          return;
+        targetW.status = decision;
+        saveWithdraws(withdraws);
+
+        if (decision === "rejected") {
+          const users = getUsers();
+          if (users[targetW.phone]) {
+            users[targetW.phone].balance = Number(users[targetW.phone].balance || 0) + Number(targetW.amount || 0);
+            saveUsers(users);
+          }
         }
 
-        listEl.innerHTML = activations
-          .map((item) => {
-            const st = item.status || "pending";
-            const badgeClass = st === "approved" ? "badge-active" : st === "rejected" ? "badge-rejected" : "badge-pending";
-            const badgeText = st === "approved" ? "Approved" : st === "rejected" ? "Rejected" : "Pending";
-            return `
-              <div class="admin-item">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                  <strong>ইউজার: ${item.userPhone}</strong>
-                  <span class="badge ${badgeClass}">${badgeText}</span>
-                </div>
-                <p style="font-size:12px; color:#cbd5e1; margin-top:6px;">
-                  মেথড: <strong>${item.method}</strong> | প্রেরক: <strong>${item.senderPhone}</strong> | টাকা: <strong>৳${item.amount}</strong>
-                </p>
-                <p style="font-size:11px; color:#94a3b8; margin-top:2px;">পেমেন্ট নম্বর: ${item.payTo} • ${item.time}</p>
-                ${item.screenshot ? `<img src="${item.screenshot}" class="preview-img" alt="Payment Proof" />` : ""}
-                <div class="admin-actions">
-                  <button class="btn btn-success" type="button" onclick="decideActivation(${item.id}, 'approved')">Approve</button>
-                  <button class="btn btn-danger" type="button" onclick="decideActivation(${item.id}, 'rejected')">Reject</button>
-                </div>
-              </div>
-            `;
-          })
-          .join("");
+        renderAdminAll();
+        renderApp();
+        renderHistory();
+      };
+
+      window.adminUpdateUserBalance = function (phone) {
+        const inputEl = document.getElementById("admBal_" + phone);
+        if (!inputEl) return;
+        const newBal = Number(inputEl.value);
+        if (Number.isNaN(newBal) || newBal < 0) return;
+
+        const users = getUsers();
+        if (!users[phone]) return;
+        users[phone].balance = newBal;
+        saveUsers(users);
+
+        renderAdminAll();
+        renderApp();
+        alert(phone + " নম্বরের ব্যালেন্স ৳" + newBal + " করা হয়েছে।");
+      };
+
+      window.adminSetUserStatus = function (phone, newStatus) {
+        const users = getUsers();
+        if (!users[phone]) return;
+        users[phone].status = newStatus;
+        saveUsers(users);
+
+        renderAdminAll();
+        renderApp();
+      };
+               function renderAdminAll() {
+        const users = getUsers();
+        const userList = Object.values(users);
+        const activations = getActivations();
+        const withdraws = getWithdraws();
+
+        const pendingAct = activations.filter((a) => a.status === "pending").length;
+        const pendingWith = withdraws.filter((w) => w.status === "pending").length;
+
+        const totalUsersEl = document.getElementById("admTotalUsers");
+        const pendingCountEl = document.getElementById("admPendingCount");
+        if (totalUsersEl) totalUsersEl.textContent = String(userList.length);
+        if (pendingCountEl) pendingCountEl.textContent = String(pendingAct + pendingWith);
+
+        const usersContainer = document.getElementById("adminUsersList");
+        if (usersContainer) {
+          if (!userList.length) {
+            usersContainer.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:13px; padding:14px;">কোনো ইউজার অ্যাকাউন্ট নেই।</div>';
+          } else {
+            usersContainer.innerHTML = userList
+              .map((u) => {
+                const st = u.status || "pending";
+                const badgeClass = st === "active" ? "badge-active" : st === "rejected" || st === "blocked" ? "badge-rejected" : "badge-pending";
+                return `
+                  <div class="admin-item">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                      <div>
+                        <strong>${u.phone}</strong>
+                        <div style="font-size:11px; color:#94a3b8;">UID${String(u.phone).slice(-6)} • ভিডিও: ${Number(u.adsCount || 0)}/10 • রেফার: ${Number(u.refCount || 0)}</div>
+                      </div>
+                      <span class="badge ${badgeClass}">${st}</span>
+                    </div>
+                    <div class="inline-edit-row">
+                      <input type="number" id="admBal_${u.phone}" value="${Number(u.balance || 0)}" style="padding:8px; font-size:13px;" />
+                      <button class="btn btn-primary btn-sm" type="button" onclick="adminUpdateUserBalance('${u.phone}')">ব্যালেন্স সেভ</button>
+                    </div>
+                    <div class="admin-actions">
+                      <button class="btn btn-success btn-sm" type="button" onclick="adminSetUserStatus('${u.phone}', 'active')">Active</button>
+                      <button class="btn btn-sm" type="button" onclick="adminSetUserStatus('${u.phone}', 'pending')">Pending</button>
+                      <button class="btn btn-danger btn-sm" type="button" onclick="adminSetUserStatus('${u.phone}', 'blocked')">Block</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("");
+          }
+        }
+
+        const actListEl = document.getElementById("adminActivationList");
+        if (actListEl) {
+          if (!activations.length) {
+            actListEl.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:13px; padding:14px;">কোনো অ্যাক্টিভেশন রিকোয়েস্ট নেই।</div>';
+          } else {
+            actListEl.innerHTML = activations
+              .map((item) => {
+                const st = item.status || "pending";
+                const badgeClass = st === "approved" ? "badge-active" : st === "rejected" ? "badge-rejected" : "badge-pending";
+                const badgeText = st === "approved" ? "Approved" : st === "rejected" ? "Rejected" : "Pending";
+                return `
+                  <div class="admin-item">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                      <strong>ইউজার: ${item.userPhone}</strong>
+                      <span class="badge ${badgeClass}">${badgeText}</span>
+                    </div>
+                    <p style="font-size:12px; color:#cbd5e1; margin-top:6px;">
+                      মেথড: <strong>${item.method}</strong> | প্রেরক: <strong>${item.senderPhone}</strong> | টাকা: <strong>৳${item.amount}</strong>
+                    </p>
+                    <p style="font-size:11px; color:#94a3b8; margin-top:2px;">পেমেন্ট নম্বর: ${item.payTo} • ${item.time}</p>
+                    ${item.screenshot ? `<img src="${item.screenshot}" class="preview-img" alt="Payment Proof" />` : ""}
+                    <div class="admin-actions">
+                      <button class="btn btn-success btn-sm" type="button" onclick="decideActivation(${item.id}, 'approved')">Approve</button>
+                      <button class="btn btn-danger btn-sm" type="button" onclick="decideActivation(${item.id}, 'rejected')">Reject</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("");
+          }
+        }
+
+        const withListEl = document.getElementById("adminWithdrawList");
+        if (withListEl) {
+          if (!withdraws.length) {
+            withListEl.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:13px; padding:14px;">কোনো উইথড্র রিকোয়েস্ট নেই।</div>';
+          } else {
+            withListEl.innerHTML = withdraws
+              .map((w) => {
+                const st = w.status || "pending";
+                const badgeClass = st === "approved" ? "badge-active" : st === "rejected" ? "badge-rejected" : "badge-pending";
+                const badgeText = st === "approved" ? "Approved" : st === "rejected" ? "Rejected" : "Pending";
+                return `
+                  <div class="admin-item">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                      <strong>ইউজার: ${w.phone} — ৳${Number(w.amount || 0)}</strong>
+                      <span class="badge ${badgeClass}">${badgeText}</span>
+                    </div>
+                    <p style="font-size:12px; color:#cbd5e1; margin-top:6px;">
+                      মেথড: <strong>${w.method}</strong> | রিসিভার: <strong>${w.target}</strong>
+                    </p>
+                    <p style="font-size:11px; color:#94a3b8; margin-top:2px;">${w.time}</p>
+                    <div class="admin-actions">
+                      <button class="btn btn-success btn-sm" type="button" onclick="decideWithdraw(${w.id}, 'approved')">Approve</button>
+                      <button class="btn btn-danger btn-sm" type="button" onclick="decideWithdraw(${w.id}, 'rejected')">Reject</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("");
+          }
+        }
       }
-            window.switchAuthTab = function (mode) {
+
+      window.switchAuthTab = function (mode) {
         const isReg = mode === "reg";
         const regForm = document.getElementById("regForm");
         const logForm = document.getElementById("logForm");
@@ -887,14 +1066,16 @@
 
         historyList.innerHTML = myWithdraws
           .map((w) => {
-            const isApproved = w.status === "active" || w.status === "approved";
+            const st = w.status || "pending";
+            const badgeClass = st === "approved" ? "badge-active" : st === "rejected" ? "badge-rejected" : "badge-pending";
+            const badgeText = st === "approved" ? "সফল" : st === "rejected" ? "বাতিল" : "পেন্ডিং";
             return `
               <div class="hist-card">
                 <div>
                   <strong>৳${Number(w.amount || 0)}</strong> (${String(w.method || "")})<br/>
                   <span style="font-size:11px; color:#94a3b8;">নম্বর: ${String(w.target || "")} • ${String(w.time || "")}</span>
                 </div>
-                <span class="badge ${isApproved ? "badge-active" : "badge-pending"}">${isApproved ? "সফল" : "পেন্ডিং"}</span>
+                <span class="badge ${badgeClass}">${badgeText}</span>
               </div>
             `;
           })
@@ -1029,6 +1210,8 @@
         const statusLabel =
           user.status === "active"
             ? "Active"
+            : user.status === "blocked"
+            ? "Blocked"
             : user.status === "rejected"
             ? "Rejected (পুনরায় আবেদন করুন)"
             : "Pending Activation";
@@ -1043,7 +1226,7 @@
         if (proIdEl) proIdEl.textContent = "UID" + String(user.phone).slice(-6);
         if (proBadgeEl) {
           proBadgeEl.textContent = "স্ট্যাটাস: " + statusLabel;
-          proBadgeEl.className = "badge " + (user.status === "active" ? "badge-active" : user.status === "rejected" ? "badge-rejected" : "badge-pending");
+          proBadgeEl.className = "badge " + (user.status === "active" ? "badge-active" : user.status === "rejected" || user.status === "blocked" ? "badge-rejected" : "badge-pending");
         }
 
         renderActivationStatusUI(user);
