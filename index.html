@@ -1,1244 +1,394 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZENOX - ইনকাম প্ল্যাটফর্ম</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0b1220; color: #f8fafc; padding-bottom: 86px; }
-    .hidden { display: none !important; }
-    .top-header { background: #1e293b; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 100; }
-    .brand { font-size: 18px; font-weight: 800; color: #38bdf8; letter-spacing: 0.5px; }
-    .header-actions { display: flex; gap: 8px; align-items: center; }
-    .admin-top-btn { background: #0f172a; color: #38bdf8; border: 1px solid #38bdf8; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .logout-btn { background: #ef4444; color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .container { max-width: 600px; margin: 0 auto; padding: 16px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
-    .balance-banner { background: linear-gradient(135deg, #2563eb, #0284c7); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
-    .bal-label { font-size: 13px; color: #e0f2fe; }
-    .bal-amount { font-size: 32px; font-weight: 800; color: #fff; margin: 4px 0; }
-    .bal-sub { font-size: 12px; color: #bae6fd; }
-    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-    .stat-box { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px; text-align: center; }
-    .stat-label { font-size: 12px; color: #94a3b8; }
-    .stat-value { font-size: 20px; font-weight: 700; color: #38bdf8; margin-top: 4px; }
-        .form-group { margin-bottom: 12px; }
-    label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; }
-    input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 14px; }
-    input:focus, select:focus { outline: none; border-color: #38bdf8; }
-    .btn { width: 100%; padding: 12px; border-radius: 10px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; background: #334155; color: #fff; }
-    .btn-primary { background: #2563eb; color: #fff; }
-    .btn-success { background: #16a34a; color: #fff; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-sm { width: auto; padding: 7px 11px; font-size: 12px; border-radius: 8px; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    .msg { font-size: 13px; margin-top: 10px; text-align: center; min-height: 18px; }
-    .msg.ok { color: #4ade80; }
-    .msg.err { color: #f87171; }
-    .task-list { display: flex; flex-direction: column; gap: 10px; }
-    .task-item { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .task-info h4 { font-size: 15px; color: #f8fafc; }
-    .task-info p { font-size: 12px; color: #94a3b8; margin: 2px 0; }
-    .task-reward { font-size: 14px; font-weight: 700; color: #22c55e; }
-    .task-btn { padding: 8px 16px; border-radius: 8px; border: none; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .task-btn:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 65px; background: #1e293b; border-top: 1px solid #334155; display: flex; justify-content: space-around; align-items: center; z-index: 999; }
-    .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 11px; color: #94a3b8; cursor: pointer; background: none; border: none; }
-    .nav-item.active { color: #38bdf8; font-weight: 700; }
-    .nav-icon { font-size: 18px; margin-bottom: 2px; }
-    .ad-overlay { position: fixed; inset: 0; background: rgba(11, 18, 32, 0.96); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; text-align: center; }
-    .ad-timer { font-size: 48px; font-weight: 800; color: #38bdf8; margin: 16px 0; }
-    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; display: inline-block; }
-    .badge-pending { background: #fef08a; color: #854d0e; }
-    .badge-active { background: #bbf7d0; color: #166534; }
-    .badge-rejected { background: #fecaca; color: #991b1b; }
-    .hist-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .pay-box { background: #0f172a; border: 1px dashed #38bdf8; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-    .pay-num-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
-    .pay-num { font-size: 18px; font-weight: 800; color: #38bdf8; letter-spacing: 0.5px; }
-    .copy-mini-btn { background: #2563eb; color: #fff; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .preview-img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 10px; border: 1px solid #334155; margin-top: 8px; background: #0b1220; }
-    .admin-item { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-    .admin-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    .menu-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
-    .menu-row-btn { width: 100%; background: #0f172a; border: 1px solid #334155; color: #f8fafc; padding: 12px 14px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .menu-row-btn.active { border-color: #38bdf8; color: #38bdf8; }
-    .inline-edit-row { display: flex; gap: 8px; margin-top: 8px; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>সাইবার ক্রাইম ও মোবাইল ব্যাংকিং প্রতারণা রিপোর্ট</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f0f2f5;
+            color: #1c1e21;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+        .app-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            background: linear-gradient(135deg, #0d1b2a, #1b263b);
+            color: #ffffff;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 4px solid #e63946;
+        }
+        .header h1 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+        .header p {
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+        .badge {
+            display: inline-block;
+            background: #e63946;
+            color: white;
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+        .form-section {
+            padding: 20px;
+        }
+        .section-header {
+            font-size: 16px;
+            color: #0f172a;
+            background: #f1f5f9;
+            padding: 8px 12px;
+            border-left: 4px solid #1d4ed8;
+            border-radius: 4px;
+            margin: 18px 0 12px;
+            font-weight: bold;
+        }
+        .section-header:first-child {
+            margin-top: 0;
+            border-left-color: #dc2626;
+        }
+        .form-group {
+            margin-bottom: 14px;
+        }
+        label {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14.5px;
+            transition: border-color 0.3s;
+        }
+        input[type="file"] {
+            padding: 8px;
+            background: #f8fafc;
+            font-size: 13px;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #1d4ed8;
+        }
+        .btn-submit {
+            width: 100%;
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 8px;
+        }
+        .btn-submit:hover {
+            background: #b91c1c;
+        }
+        .btn-999 {
+            display: block;
+            text-align: center;
+            background: #0284c7;
+            color: white;
+            padding: 13px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 15px;
+            margin-top: 10px;
+        }
+        .status-box {
+            display: none;
+            margin: 15px 20px;
+            padding: 15px;
+            background: #ecfdf5;
+            border: 1.5px solid #10b981;
+            border-radius: 10px;
+            color: #065f46;
+        }
+        .status-box h3 {
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+        .status-box p {
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .history-section {
+            padding: 0 20px 20px;
+        }
+        .history-title {
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #1e293b;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 15px;
+        }
+        .report-item {
+            background: #f8fafc;
+            border-left: 4px solid #0284c7;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .report-item span {
+            display: block;
+            color: #64748b;
+            font-size: 11.5px;
+            margin-top: 4px;
+        }
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 15px;
+            font-size: 14px;
+            color: #1d4ed8;
+            font-weight: bold;
+        }
+    </style>
 </head>
 <body>
 
-  <header class="top-header">
-    <div class="brand">ZENOX</div>
-    <div class="header-actions">
-      <button id="adminToggleBtn" class="admin-top-btn" type="button" onclick="toggleAdminView()">Admin</button>
-      <button id="topLogout" class="logout-btn hidden" type="button" onclick="logout()">লগআউট</button>
+<div class="app-container">
+    <div class="header">
+        <h1>🛡️ সাইবার অপরাধ রিপোর্ট</h1>
+        <p>প্রতারক ও ভুক্তভোগীর পূর্ণাঙ্গ তথ্য জমা দিন</p>
+        <div class="badge">PROTOTYPE • CITIZEN REPORT</div>
     </div>
-  </header>
 
-  <main class="container">
-    <!-- Auth Section -->
-    <section id="authSection" class="card">
-      <div class="tab-row">
-        <button id="tabRegBtn" class="btn btn-primary" type="button" onclick="switchAuthTab('reg')">রেজিস্ট্রেশন</button>
-        <button id="tabLogBtn" class="btn" type="button" onclick="switchAuthTab('log')">লগইন</button>
-      </div>
-
-      <form id="regForm" onsubmit="event.preventDefault(); handleRegister();">
-        <div class="form-group">
-          <label for="regPhone">মোবাইল নম্বর (১১ ডিজিট)</label>
-          <input type="tel" id="regPhone" placeholder="017XXXXXXXX" maxlength="11" inputmode="numeric" />
-        </div>
-        <div class="form-group">
-          <label for="regPass">পাসওয়ার্ড</label>
-          <input type="password" id="regPass" placeholder="কমপক্ষে ৪ অক্ষর" />
-        </div>
-        <div class="form-group">
-          <label for="regRePass">পুনরায় পাসওয়ার্ড</label>
-          <input type="password" id="regRePass" placeholder="পাসওয়ার্ড পুনরায় দিন" />
-        </div>
-        <button class="btn btn-primary" type="submit">রেজিস্ট্রেশন করুন</button>
-        <div id="regMsg" class="msg"></div>
-      </form>
-
-      <form id="logForm" class="hidden" onsubmit="event.preventDefault(); handleLogin();">
-        <div class="form-group">
-          <label for="logPhone">মোবাইল নম্বর</label>
-          <input type="tel" id="logPhone" placeholder="017XXXXXXXX" maxlength="11" inputmode="numeric" />
-        </div>
-        <div class="form-group">
-          <label for="logPass">পাসওয়ার্ড</label>
-          <input type="password" id="logPass" placeholder="আপনার পাসওয়ার্ড দিন" />
-        </div>
-        <button class="btn btn-primary" type="submit">লগইন করুন</button>
-        <div id="logMsg" class="msg"></div>
-      </form>
-    </section>
-
-    <!-- User Dashboard Section -->
-    <section id="dashSection" class="hidden">
-      <!-- Home Tab -->
-      <div id="tab-home" class="tab-content">
-        <div class="balance-banner">
-          <div class="bal-label">মোট ব্যালেন্স</div>
-          <div class="bal-amount">৳<span id="uBalance">0</span>.00</div>
-          <div class="bal-sub" id="uStatusText">স্ট্যাটাস: Pending Activation</div>
-        </div>
-
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label">আজকের ভিডিও দেখা</div>
-            <div class="stat-value"><span id="uAds">0</span>/10</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">মোট রেফার</div>
-            <div class="stat-value" id="uRefs">0</div>
-          </div>
-        </div>
-
-        <!-- Account Activation Payment Card (525 BDT) -->
-        <div id="activationCard" class="card">
-          <h3 style="margin-bottom: 8px; font-size: 16px; color: #38bdf8;">অ্যাকাউন্ট অ্যাক্টিভেশন (৳৫২৫)</h3>
-          <p style="font-size: 13px; color: #cbd5e1; margin-bottom: 10px;">
-            আইডি অ্যাক্টিভ করতে নিচের <strong>bKash / Nagad / Rocket</strong> নম্বরে <strong>৳৫২৫</strong> সেন্ড মানি/পেমেন্ট করে স্ক্রিনশট দিন।
-          </p>
-
-          <div class="pay-box">
-            <div style="font-size: 12px; color: #94a3b8;">পেমেন্ট নম্বর (bKash / Nagad / Rocket)</div>
-            <div class="pay-num-row">
-              <span id="agentPayNumber" class="pay-num">01811228318</span>
-              <button class="copy-mini-btn" type="button" onclick="copyPaymentNumber()">কপি করুন</button>
+    <div class="form-section">
+        <form id="reportForm">
+            <!-- প্রতারকের তথ্য -->
+            <div class="section-header">১. প্রতারকের তথ্য</div>
+            <div class="form-group">
+                <label for="scammerNumber">প্রতারকের মোবাইল নম্বর *</label>
+                <input type="tel" id="scammerNumber" placeholder="যেমন: 017XXXXXXXX" maxlength="11" required>
             </div>
-          </div>
 
-          <div class="form-group">
-            <label for="actMethod">পেমেন্ট মেথড</label>
-            <select id="actMethod">
-              <option value="bKash">bKash</option>
-              <option value="Nagad">Nagad</option>
-              <option value="Rocket">Rocket</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="actSender">যে নম্বর থেকে টাকা পাঠিয়েছেন (১১ ডিজিট)</label>
-            <input type="tel" id="actSender" placeholder="018XXXXXXXX" maxlength="11" inputmode="numeric" />
-          </div>
-
-          <div class="form-group">
-            <label for="actScreenshot">পেমেন্টের স্ক্রিনশট আপলোড করুন</label>
-            <input type="file" id="actScreenshot" accept="image/*" onchange="previewActivationShot(event)" />
-            <img id="actPreviewImg" class="preview-img hidden" alt="Screenshot Preview" />
-          </div>
-
-          <button id="actSubmitBtn" class="btn btn-primary" type="button" onclick="submitActivationRequest()">অ্যাক্টিভেশন রিকোয়েস্ট পাঠান</button>
-          <div id="actMsg" class="msg"></div>
-        </div>
-
-        <div class="card">
-          <h3 style="margin-bottom: 10px; font-size: 16px;">স্পেশাল বোনাস টাস্ক</h3>
-          <div class="task-list">
-            <div class="task-item">
-              <div class="task-info">
-                <h4>Welcome Bonus</h4>
-                <p>নতুন ইউজার ওয়েলকাম বোনাস (৩০ সেকেন্ড)</p>
-                <div class="task-reward">+৳50.00</div>
-              </div>
-              <button id="taskWelcomeBtn" class="task-btn" type="button" onclick="startAdTask('welcome')">Claim</button>
+            <div class="form-group">
+                <label for="serviceType">কোন মাধ্যম ব্যবহার করেছে? *</label>
+                <select id="serviceType" required>
+                    <option value="বিকাশ (bKash)">বিকাশ (bKash)</option>
+                    <option value="নগদ (Nagad)">নগদ (Nagad)</option>
+                    <option value="রকেট (Rocket)">রকেট (Rocket)</option>
+                    <option value="অন্যান্য / সাধারণ কল">অন্যান্য / সাধারণ কল</option>
+                </select>
             </div>
-            <div class="task-item">
-              <div class="task-info">
-                <h4>বোনাস জিতুন</h4>
-                <p>দৈনিক স্পেশাল বোনাস ক্লেম করুন (৩০ সেকেন্ড)</p>
-                <div class="task-reward">+৳50.00</div>
-              </div>
-              <button id="taskBonusBtn" class="task-btn" type="button" onclick="startAdTask('bonus')">Claim</button>
+
+            <div class="form-group">
+                <label for="scamType">প্রতারণার ধরন *</label>
+                <select id="scamType" required>
+                    <option value="পিন বা ওটিপি (OTP) চাওয়া">পিন বা ওটিপি (OTP) চাওয়া</option>
+                    <option value="ভুল করে টাকা চলে গেছে বলা">ভুল করে টাকা চলে গেছে বলা</option>
+                    <option value="লটারি বা পুরস্কারের প্রলোভন">লটারি বা পুরস্কারের প্রলোভন</option>
+                    <option value="অফিসার বা কাস্টমার কেয়ার পরিচয়">অফিসার বা কাস্টমার কেয়ার পরিচয়</option>
+                    <option value="অন্যান্য">অন্যান্য</option>
+                </select>
             </div>
-          </div>
+
+            <div class="form-group">
+                <label for="details">ঘটনার সংক্ষিপ্ত বিবরণ</label>
+                <textarea id="details" rows="3" placeholder="কীভাবে প্রতারণার চেষ্টা করেছে তা সংক্ষেপে লিখুন..."></textarea>
+            </div>
+
+            <!-- ভুক্তভোগীর বিস্তারিত তথ্য -->
+            <div class="section-header">২. ভুক্তভোগীর (ইউজারের) বিস্তারিত তথ্য</div>
+            
+            <div class="form-group">
+                <label for="victimName">ভুক্তভোগীর পূর্ণ নাম *</label>
+                <input type="text" id="victimName" placeholder="এনআইডি অনুযায়ী পূর্ণ নাম লিখুন" required>
+            </div>
+
+            <div class="form-group">
+                <label for="fatherName">পিতার নাম</label>
+                <input type="text" id="fatherName" placeholder="পিতার নাম লিখুন">
+            </div>
+
+            <div class="form-group">
+                <label for="victimPhone">ভুক্তভোগীর মোবাইল নম্বর *</label>
+                <input type="tel" id="victimPhone" placeholder="যে নম্বর থেকে লেনদেন হয়েছে বা যোগাযোগের নম্বর" maxlength="11" required>
+            </div>
+
+            <div class="form-group">
+                <label for="victimNid">জাতীয় পরিচয়পত্র (NID) নম্বর (ঐচ্ছিক)</label>
+                <input type="number" id="victimNid" placeholder="১০ বা ১৭ ডিজিটের এনআইডি নম্বর">
+            </div>
+
+            <div class="form-group">
+                <label for="victimAddress">বর্তমান ঠিকানা *</label>
+                <input type="text" id="victimAddress" placeholder="গ্রাম/মহল্লা, থানা, জেলা" required>
+            </div>
+
+            <div class="form-group">
+                <label for="lostAmount">খোয়া যাওয়া টাকার পরিমাণ (টাকা)</label>
+                <input type="number" id="lostAmount" placeholder="না খোয়া গেলে 0 লিখুন">
+            </div>
+
+            <div class="form-group">
+                <label for="trxId">ট্রানজেকশন আইডি (TrxID) ও সময়</label>
+                <input type="text" id="trxId" placeholder="যেমন: 9H7G6F5D4S (সকাল ১০:৩০)">
+            </div>
+
+            <div class="form-group">
+                <label for="evidence">প্রমাণপত্র / স্ক্রিনশট আপলোড করুন (ঐচ্ছিক)</label>
+                <input type="file" id="evidence" accept="image/*">
+            </div>
+
+            <button type="submit" class="btn-submit">🚨 রিপোর্ট সাবমিট করুন</button>
+            <a href="tel:999" class="btn-999">🚨 জাতীয় জরুরি সেবা ৯৯৯ এ কল করুন</a>
+        </form>
+    </div>
+
+    <div class="loader" id="loader">
+        ⏳ তথ্য ও প্রমাণপত্র সিস্টেমে যাচাই ও জমা করা হচ্ছে...
+    </div>
+
+    <div class="status-box" id="statusBox">
+        <h3>✅ রিপোর্ট সফলভাবে গৃহীত হয়েছে!</h3>
+        <p id="statusMessage"></p>
+    </div>
+
+    <div class="history-section">
+        <div class="history-title">সাম্প্রতিক রিপোর্টকৃত ঘটনা (ডেমো)</div>
+        <div id="reportList">
+            <p style="font-size: 12px; color: #94a3b8;">এখনো কোনো রিপোর্ট করা হয়নি।</p>
         </div>
-  </div>
-        <!-- Earn Tab -->
-      <div id="tab-earn" class="tab-content hidden">
-        <div class="card">
-          <h3 style="margin-bottom: 10px; font-size: 16px;">নিয়মিত কাজ করে টাকা আয় করুন</h3>
-          <div id="videoTasksContainer" class="task-list"></div>
-        </div>
-      </div>
+    </div>
+</div>
 
-      <!-- Refer Tab -->
-      <div id="tab-refer" class="tab-content hidden">
-        <div class="card">
-          <h3 style="margin-bottom: 8px; font-size: 16px;">বন্ধুদের রেফার করুন</h3>
-          <p style="font-size: 13px; color: #94a3b8; margin-bottom: 12px;">আপনার রেফার লিংক শেয়ার করে বোনাস আয় করুন।</p>
-          <div class="form-group">
-            <input type="text" id="uRefLink" readonly />
-          </div>
-          <button class="btn btn-primary" type="button" onclick="copyRefLink()">রেফার লিংক কপি করুন</button>
-        </div>
-      </div>
+<script>
+    const form = document.getElementById('reportForm');
+    const loader = document.getElementById('loader');
+    const statusBox = document.getElementById('statusBox');
+    const statusMessage = document.getElementById('statusMessage');
+    const reportList = document.getElementById('reportList');
 
-      <!-- Withdraw Tab -->
-      <div id="tab-withdraw" class="tab-content hidden">
-        <div class="card">
-          <h3 style="margin-bottom: 10px; font-size: 16px;">টাকা উত্তোলন (Withdraw)</h3>
-          <div style="background:#0f172a; padding:10px; border-radius:8px; font-size:12px; color:#fbbf24; margin-bottom:12px;">
-            উইথড্র করতে আগে অ্যাকাউন্ট অ্যাক্টিভ (৳৫২৫) থাকা আবশ্যক।
-          </div>
-          <div class="form-group">
-            <label for="wMethod">পেমেন্ট মেথড</label>
-            <select id="wMethod">
-              <option value="bKash">bKash</option>
-              <option value="Nagad">Nagad</option>
-              <option value="Rocket">Rocket</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="wPhone">রিসিভার নম্বর</label>
-            <input type="tel" id="wPhone" placeholder="017XXXXXXXX" maxlength="11" inputmode="numeric" />
-          </div>
-          <div class="form-group">
-            <label for="wAmount">পরিমাণ (ন্যূনতম ৳১০০)</label>
-            <input type="number" id="wAmount" placeholder="100" min="100" />
-          </div>
-          <button class="btn btn-primary" type="button" onclick="requestWithdraw()">উইথড্র রিকোয়েস্ট পাঠান</button>
-          <div id="withMsg" class="msg"></div>
-        </div>
+    let reports = JSON.parse(localStorage.getItem('scamReportsDetailed')) || [];
+    renderReports();
 
-        <div class="card">
-          <h4 style="margin-bottom: 10px; font-size: 15px;">উইথড্র হিস্ট্রি</h4>
-          <div id="historyList"></div>
-        </div>
-      </div>
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const scammerNumber = document.getElementById('scammerNumber').value.trim();
+        const service = document.getElementById('serviceType').value;
+        const scamType = document.getElementById('scamType').value;
+        const details = document.getElementById('details').value.trim();
+        
+        const victimName = document.getElementById('victimName').value.trim();
+        const fatherName = document.getElementById('fatherName').value.trim() || 'উল্লেখ নেই';
+        const victimPhone = document.getElementById('victimPhone').value.trim();
+        const victimNid = document.getElementById('victimNid').value.trim() || 'উল্লেখ নেই';
+        const victimAddress = document.getElementById('victimAddress').value.trim();
+        const lostAmount = document.getElementById('lostAmount').value.trim() || '০';
+        const trxId = document.getElementById('trxId').value.trim() || 'নেই';
+        const evidenceFile = document.getElementById('evidence').files[0];
+        const evidenceName = evidenceFile ? evidenceFile.name : 'সংযুক্ত করা হয়নি';
 
-      <!-- Profile Tab -->
-      <div id="tab-profile" class="tab-content hidden">
-        <div class="card">
-          <h3 style="margin-bottom: 12px; font-size: 16px;">প্রোফাইল তথ্য</h3>
-          <p style="margin-bottom: 8px; font-size: 14px;">মোবাইল নম্বর: <strong id="proPhone">-</strong></p>
-          <p style="margin-bottom: 12px; font-size: 14px;">ইউজার আইডি: <strong id="proId">-</strong></p>
-          <span id="proBadge" class="badge badge-pending">স্ট্যাটাস: Pending Activation</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Full Admin Panel Section -->
-    <section id="adminSection" class="card hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:17px; color:#38bdf8;">ZENOX অ্যাডমিন কন্ট্রোল</h3>
-        <button class="btn btn-sm" type="button" onclick="toggleAdminView()">ব্যাক</button>
-      </div>
-
-      <div id="adminLoginBox">
-        <div class="form-group">
-          <label for="adminPassInput">অ্যাডমিন পাসওয়ার্ড</label>
-          <input type="password" id="adminPassInput" placeholder="পাসওয়ার্ড লিখুন (admin123)" />
-        </div>
-        <button class="btn btn-primary" type="button" onclick="loginAdminPanel()">অ্যাডমিন প্যানেলে প্রবেশ করুন</button>
-        <div id="adminLoginMsg" class="msg"></div>
-      </div>
-
-      <div id="adminDashboardBox" class="hidden">
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label">মোট ইউজার</div>
-            <div class="stat-value" id="admTotalUsers">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">পেন্ডিং রিকোয়েস্ট</div>
-            <div class="stat-value" id="admPendingCount">0</div>
-          </div>
-        </div>
-
-        <div class="menu-stack">
-          <button class="menu-row-btn active" type="button" data-adm="users" onclick="switchAdminSection('users')">
-            <span>সব ইউজার রিপোর্ট ও অ্যাকাউন্ট নিয়ন্ত্রণ</span>
-            <span>&gt;</span>
-          </button>
-          <button class="menu-row-btn" type="button" data-adm="activations" onclick="switchAdminSection('activations')">
-            <span>অ্যাক্টিভেশন রিকোয়েস্ট (৳৫২৫ ও স্ক্রিনশট)</span>
-            <span>&gt;</span>
-          </button>
-          <button class="menu-row-btn" type="button" data-adm="withdraws" onclick="switchAdminSection('withdraws')">
-            <span>উইথড্র রিকোয়েস্ট ও অনুমোদন</span>
-            <span>&gt;</span>
-          </button>
-        </div>
-
-        <div id="adm-panel-users" class="adm-panel-content">
-          <h4 style="font-size:15px; margin-bottom:10px; color:#38bdf8;">রেজিস্টার্ড ইউজার তালিকা</h4>
-          <div id="adminUsersList"></div>
-        </div>
-
-        <div id="adm-panel-activations" class="adm-panel-content hidden">
-          <h4 style="font-size:15px; margin-bottom:10px; color:#fbbf24;">অ্যাক্টিভেশন রিকোয়েস্ট (৳৫২৫)</h4>
-          <div id="adminActivationList"></div>
-        </div>
-
-        <div id="adm-panel-withdraws" class="adm-panel-content hidden">
-          <h4 style="font-size:15px; margin-bottom:10px; color:#4ade80;">উইথড্র রিকোয়েস্ট তালিকা</h4>
-          <div id="adminWithdrawList"></div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- 30-Second Countdown Overlay -->
-  <div id="adOverlay" class="ad-overlay hidden">
-    <h3 id="adOverlayTitle" style="font-size: 18px; color: #f8fafc;">যাচাই চলছে...</h3>
-    <div class="ad-timer"><span id="adTimerCount">30</span>s</div>
-    <p style="font-size: 13px; color: #94a3b8;">অনুগ্রহ করে ৩০ সেকেন্ড অপেক্ষা করুন, পেজ কাটবেন না।</p>
-  </div>
-
-  <!-- Bottom Navigation -->
-  <nav id="bottomNav" class="bottom-nav hidden" aria-label="Primary Navigation">
-    <button class="nav-item active" type="button" data-tab="home" onclick="switchTabNav('home')"><span class="nav-icon">🏠</span>Home</button>
-    <button class="nav-item" type="button" data-tab="earn" onclick="switchTabNav('earn')"><span class="nav-icon">🎬</span>Earn</button>
-    <button class="nav-item" type="button" data-tab="refer" onclick="switchTabNav('refer')"><span class="nav-icon">👥</span>Refer</button>
-    <button class="nav-item" type="button" data-tab="withdraw" onclick="switchTabNav('withdraw')"><span class="nav-icon">💳</span>Withdraw</button>
-    <button class="nav-item" type="button" data-tab="profile" onclick="switchTabNav('profile')"><span class="nav-icon">👤</span>Profile</button>
-                                              </nav>
-            <script>
-    (function () {
-      const STORAGE_KEY = "zenox_users_data_v5";
-      const SESSION_KEY = "zenox_active_session_v5";
-      const WITHDRAWS_KEY = "zenox_withdraws_data_v5";
-      const ACTIVATIONS_KEY = "zenox_activations_data_v5";
-      const PAYMENT_NUMBER = "01811228318";
-      const ADMIN_PASS = "admin123";
-
-      let adInterval = null;
-      let currentTaskType = "";
-      let selectedScreenshotData = "";
-      let isAdminAuthenticated = false;
-      let activeAdminSubTab = "users";
-
-      function getUsers() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          const data = raw ? JSON.parse(raw) : {};
-          return data && typeof data === "object" && !Array.isArray(data) ? data : {};
-        } catch (err) {
-          return {};
-        }
-      }
-
-      function saveUsers(users) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
-        } catch (err) {
-          console.error("Error saving users:", err);
-        }
-      }
-
-      function getWithdraws() {
-        try {
-          const raw = localStorage.getItem(WITHDRAWS_KEY);
-          const data = raw ? JSON.parse(raw) : [];
-          return Array.isArray(data) ? data : [];
-        } catch (err) {
-          return [];
-        }
-      }
-
-      function saveWithdraws(withdraws) {
-        try {
-          localStorage.setItem(WITHDRAWS_KEY, JSON.stringify(withdraws));
-        } catch (err) {
-          console.error("Error saving withdraws:", err);
-        }
-      }
-
-      function getActivations() {
-        try {
-          const raw = localStorage.getItem(ACTIVATIONS_KEY);
-          const data = raw ? JSON.parse(raw) : [];
-          return Array.isArray(data) ? data : [];
-        } catch (err) {
-          return [];
-        }
-      }
-
-      function saveActivations(list) {
-        try {
-          localStorage.setItem(ACTIVATIONS_KEY, JSON.stringify(list));
-        } catch (err) {
-          console.error("Error saving activations:", err);
-        }
-      }
-
-      function getToday() {
-        return new Date().toISOString().slice(0, 10);
-      }
-
-      function showMsg(elementId, message, isSuccess) {
-        const el = document.getElementById(elementId);
-        if (!el) return;
-        el.textContent = message;
-        el.className = "msg " + (isSuccess ? "ok" : "err");
-      }
-
-      function clearMsgs() {
-        ["regMsg", "logMsg", "withMsg", "actMsg", "adminLoginMsg"].forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) {
-            el.textContent = "";
-            el.className = "msg";
-          }
-        });
-      }
-
-      window.copyPaymentNumber = function () {
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-          navigator.clipboard.writeText(PAYMENT_NUMBER)
-            .then(() => alert("পেমেন্ট নম্বর কপি হয়েছে: " + PAYMENT_NUMBER))
-            .catch(() => prompt("পেমেন্ট নম্বর কপি করুন:", PAYMENT_NUMBER));
-        } else {
-          prompt("পেমেন্ট নম্বর কপি করুন:", PAYMENT_NUMBER);
-        }
-      };
-
-      window.previewActivationShot = function (event) {
-        const file = event && event.target && event.target.files ? event.target.files[0] : null;
-        const imgEl = document.getElementById("actPreviewImg");
-        selectedScreenshotData = "";
-
-        if (!file) {
-          if (imgEl) imgEl.classList.add("hidden");
-          return;
+        if (scammerNumber.length !== 11 || !scammerNumber.startsWith('01')) {
+            alert('সঠিক ১১ ডিজিটের প্রতারকের মোবাইল নম্বর দিন।');
+            return;
         }
 
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          selectedScreenshotData = e.target && e.target.result ? String(e.target.result) : "";
-          if (imgEl && selectedScreenshotData) {
-            imgEl.src = selectedScreenshotData;
-            imgEl.classList.remove("hidden");
-          }
-        };
-        reader.readAsDataURL(file);
-      };
-
-      window.submitActivationRequest = function () {
-        let currentPhone = "";
-        try {
-          currentPhone = localStorage.getItem(SESSION_KEY) || "";
-        } catch (err) {}
-        if (!currentPhone) return;
-
-        const users = getUsers();
-        const user = users[currentPhone];
-        if (!user) return;
-
-        if (user.status === "active") {
-          showMsg("actMsg", "আপনার অ্যাকাউন্ট ইতিমধ্যে Active আছে।", true);
-          return;
+        if (victimPhone.length !== 11 || !victimPhone.startsWith('01')) {
+            alert('ভুক্তভোগীর সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।');
+            return;
         }
 
-        const methodEl = document.getElementById("actMethod");
-        const senderEl = document.getElementById("actSender");
-        const fileEl = document.getElementById("actScreenshot");
-
-        const method = methodEl ? methodEl.value : "bKash";
-        const senderPhone = senderEl ? senderEl.value.trim() : "";
-
-        if (!/^01\d{9}$/.test(senderPhone)) {
-          showMsg("actMsg", "সঠিক ১১ ডিজিটের প্রেরক নম্বর দিন।", false);
-          return;
-        }
-        if (!selectedScreenshotData) {
-          showMsg("actMsg", "পেমেন্টের একটি স্ক্রিনশট সিলেক্ট করুন।", false);
-          return;
-        }
-
-        const activations = getActivations();
-        activations.unshift({
-          id: Date.now(),
-          userPhone: currentPhone,
-          payTo: PAYMENT_NUMBER,
-          method: method,
-          senderPhone: senderPhone,
-          amount: 525,
-          screenshot: selectedScreenshotData,
-          status: "pending",
-          time: new Date().toLocaleString()
-        });
-        saveActivations(activations);
-
-        user.status = "pending";
-        saveUsers(users);
-
-        if (senderEl) senderEl.value = "";
-        if (fileEl) fileEl.value = "";
-        selectedScreenshotData = "";
-        const imgEl = document.getElementById("actPreviewImg");
-        if (imgEl) {
-          imgEl.src = "";
-          imgEl.classList.add("hidden");
-        }
-
-        renderApp();
-        showMsg("actMsg", "আপনার পেমেন্ট ও স্ক্রিনশট জমা হয়েছে। স্ট্যাটাস এখন Pending — অ্যাডমিন যাচাই করবেন।", true);
-      };
-
-      window.toggleAdminView = function () {
-        const adminSec = document.getElementById("adminSection");
-        if (!adminSec) return;
-        const willOpen = adminSec.classList.contains("hidden");
-        if (willOpen) {
-          adminSec.classList.remove("hidden");
-          document.getElementById("authSection")?.classList.add("hidden");
-          document.getElementById("dashSection")?.classList.add("hidden");
-          document.getElementById("bottomNav")?.classList.add("hidden");
-          if (isAdminAuthenticated) {
-            renderAdminAll();
-          }
-        } else {
-          adminSec.classList.add("hidden");
-          renderApp();
-        }
-      };
-
-      window.loginAdminPanel = function () {
-        const passInput = document.getElementById("adminPassInput");
-        const pass = passInput ? passInput.value : "";
-        if (pass === ADMIN_PASS) {
-          isAdminAuthenticated = true;
-          document.getElementById("adminLoginBox")?.classList.add("hidden");
-          document.getElementById("adminDashboardBox")?.classList.remove("hidden");
-          renderAdminAll();
-        } else {
-          showMsg("adminLoginMsg", "অ্যাডমিন পাসওয়ার্ড ভুল হয়েছে।", false);
-        }
-      };
-
-      window.switchAdminSection = function (subTab) {
-        activeAdminSubTab = subTab;
-        document.querySelectorAll(".menu-row-btn").forEach((btn) => {
-          btn.classList.toggle("active", btn.getAttribute("data-adm") === subTab);
-        });
-        ["users", "activations", "withdraws"].forEach((name) => {
-          const panel = document.getElementById("adm-panel-" + name);
-          if (panel) panel.classList.toggle("hidden", name !== subTab);
-        });
-        renderAdminAll();
-      };
-
-      window.decideActivation = function (reqId, decision) {
-        const activations = getActivations();
-        const targetReq = activations.find((r) => String(r.id) === String(reqId));
-        if (!targetReq) return;
-
-        targetReq.status = decision;
-        saveActivations(activations);
-
-        const users = getUsers();
-        if (users[targetReq.userPhone]) {
-          users[targetReq.userPhone].status = decision === "approved" ? "active" : "rejected";
-          saveUsers(users);
-        }
-
-        renderAdminAll();
-        renderApp();
-      };
-
-      window.decideWithdraw = function (wId, decision) {
-        const withdraws = getWithdraws();
-        const targetW = withdraws.find((w) => String(w.id) === String(wId));
-        if (!targetW || targetW.status !== "pending") return;
-
-        targetW.status = decision;
-        saveWithdraws(withdraws);
-
-        if (decision === "rejected") {
-          const users = getUsers();
-          if (users[targetW.phone]) {
-            users[targetW.phone].balance = Number(users[targetW.phone].balance || 0) + Number(targetW.amount || 0);
-            saveUsers(users);
-          }
-        }
-
-        renderAdminAll();
-        renderApp();
-        renderHistory();
-      };
-
-      window.adminUpdateUserBalance = function (phone) {
-        const inputEl = document.getElementById("admBal_" + phone);
-        if (!inputEl) return;
-        const newBal = Number(inputEl.value);
-        if (Number.isNaN(newBal) || newBal < 0) return;
-
-        const users = getUsers();
-        if (!users[phone]) return;
-        users[phone].balance = newBal;
-        saveUsers(users);
-
-        renderAdminAll();
-        renderApp();
-        alert(phone + " নম্বরের ব্যালেন্স ৳" + newBal + " করা হয়েছে।");
-      };
-
-      window.adminSetUserStatus = function (phone, newStatus) {
-        const users = getUsers();
-        if (!users[phone]) return;
-        users[phone].status = newStatus;
-        saveUsers(users);
-
-        renderAdminAll();
-        renderApp();
-      };
-               function renderAdminAll() {
-        const users = getUsers();
-        const userList = Object.values(users);
-        const activations = getActivations();
-        const withdraws = getWithdraws();
-
-        const pendingAct = activations.filter((a) => a.status === "pending").length;
-        const pendingWith = withdraws.filter((w) => w.status === "pending").length;
-
-        const totalUsersEl = document.getElementById("admTotalUsers");
-        const pendingCountEl = document.getElementById("admPendingCount");
-        if (totalUsersEl) totalUsersEl.textContent = String(userList.length);
-        if (pendingCountEl) pendingCountEl.textContent = String(pendingAct + pendingWith);
-
-        const usersContainer = document.getElementById("adminUsersList");
-        if (usersContainer) {
-          if (!userList.length) {
-            usersContainer.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:13px; padding:14px;">কোনো ইউজার অ্যাকাউন্ট নেই।</div>';
-          } else {
-            usersContainer.innerHTML = userList
-              .map((u) => {
-                const st = u.status || "pending";
-                const badgeClass = st === "active" ? "badge-active" : st === "rejected" || st === "blocked" ? "badge-rejected" : "badge-pending";
-                return `
-                  <div class="admin-item">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                      <div>
-                        <strong>${u.phone}</strong>
-                        <div style="font-size:11px; color:#94a3b8;">UID${String(u.phone).slice(-6)} • ভিডিও: ${Number(u.adsCount || 0)}/10 • রেফার: ${Number(u.refCount || 0)}</div>
-                      </div>
-                      <span class="badge ${badgeClass}">${st}</span>
-                    </div>
-                    <div class="inline-edit-row">
-                      <input type="number" id="admBal_${u.phone}" value="${Number(u.balance || 0)}" style="padding:8px; font-size:13px;" />
-                      <button class="btn btn-primary btn-sm" type="button" onclick="adminUpdateUserBalance('${u.phone}')">ব্যালেন্স সেভ</button>
-                    </div>
-                    <div class="admin-actions">
-                      <button class="btn btn-success btn-sm" type="button" onclick="adminSetUserStatus('${u.phone}', 'active')">Active</button>
-                      <button class="btn btn-sm" type="button" onclick="adminSetUserStatus('${u.phone}', 'pending')">Pending</button>
-                      <button class="btn btn-danger btn-sm" type="button" onclick="adminSetUserStatus('${u.phone}', 'blocked')">Block</button>
-                    </div>
-                  </div>
-                `;
-              })
-              .join("");
-          }
-        }
-
-        const actListEl = document.getElementById("adminActivationList");
-        if (actListEl) {
-          if (!activations.length) {
-            actListEl.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:13px; padding:14px;">কোনো অ্যাক্টিভেশন রিকোয়েস্ট নেই।</div>';
-          } else {
-            actListEl.innerHTML = activations
-              .map((item) => {
-                const st = item.status || "pending";
-                const badgeClass = st === "approved" ? "badge-active" : st === "rejected" ? "badge-rejected" : "badge-pending";
-                const badgeText = st === "approved" ? "Approved" : st === "rejected" ? "Rejected" : "Pending";
-                return `
-                  <div class="admin-item">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                      <strong>ইউজার: ${item.userPhone}</strong>
-                      <span class="badge ${badgeClass}">${badgeText}</span>
-                    </div>
-                    <p style="font-size:12px; color:#cbd5e1; margin-top:6px;">
-                      মেথড: <strong>${item.method}</strong> | প্রেরক: <strong>${item.senderPhone}</strong> | টাকা: <strong>৳${item.amount}</strong>
-                    </p>
-                    <p style="font-size:11px; color:#94a3b8; margin-top:2px;">পেমেন্ট নম্বর: ${item.payTo} • ${item.time}</p>
-                    ${item.screenshot ? `<img src="${item.screenshot}" class="preview-img" alt="Payment Proof" />` : ""}
-                    <div class="admin-actions">
-                      <button class="btn btn-success btn-sm" type="button" onclick="decideActivation(${item.id}, 'approved')">Approve</button>
-                      <button class="btn btn-danger btn-sm" type="button" onclick="decideActivation(${item.id}, 'rejected')">Reject</button>
-                    </div>
-                  </div>
-                `;
-              })
-              .join("");
-          }
-        }
-
-        const withListEl = document.getElementById("adminWithdrawList");
-        if (withListEl) {
-          if (!withdraws.length) {
-            withListEl.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:13px; padding:14px;">কোনো উইথড্র রিকোয়েস্ট নেই।</div>';
-          } else {
-            withListEl.innerHTML = withdraws
-              .map((w) => {
-                const st = w.status || "pending";
-                const badgeClass = st === "approved" ? "badge-active" : st === "rejected" ? "badge-rejected" : "badge-pending";
-                const badgeText = st === "approved" ? "Approved" : st === "rejected" ? "Rejected" : "Pending";
-                return `
-                  <div class="admin-item">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                      <strong>ইউজার: ${w.phone} — ৳${Number(w.amount || 0)}</strong>
-                      <span class="badge ${badgeClass}">${badgeText}</span>
-                    </div>
-                    <p style="font-size:12px; color:#cbd5e1; margin-top:6px;">
-                      মেথড: <strong>${w.method}</strong> | রিসিভার: <strong>${w.target}</strong>
-                    </p>
-                    <p style="font-size:11px; color:#94a3b8; margin-top:2px;">${w.time}</p>
-                    <div class="admin-actions">
-                      <button class="btn btn-success btn-sm" type="button" onclick="decideWithdraw(${w.id}, 'approved')">Approve</button>
-                      <button class="btn btn-danger btn-sm" type="button" onclick="decideWithdraw(${w.id}, 'rejected')">Reject</button>
-                    </div>
-                  </div>
-                `;
-              })
-              .join("");
-          }
-        }
-      }
-
-      window.switchAuthTab = function (mode) {
-        const isReg = mode === "reg";
-        const regForm = document.getElementById("regForm");
-        const logForm = document.getElementById("logForm");
-        const tabRegBtn = document.getElementById("tabRegBtn");
-        const tabLogBtn = document.getElementById("tabLogBtn");
-
-        if (regForm) regForm.classList.toggle("hidden", !isReg);
-        if (logForm) logForm.classList.toggle("hidden", isReg);
-        if (tabRegBtn) tabRegBtn.className = isReg ? "btn btn-primary" : "btn";
-        if (tabLogBtn) tabLogBtn.className = !isReg ? "btn btn-primary" : "btn";
-        clearMsgs();
-      };
-
-      window.handleRegister = function () {
-        const phoneInput = document.getElementById("regPhone");
-        const passInput = document.getElementById("regPass");
-        const rePassInput = document.getElementById("regRePass");
-
-        const phone = phoneInput ? phoneInput.value.trim() : "";
-        const pass = passInput ? passInput.value : "";
-        const rePass = rePassInput ? rePassInput.value : "";
-
-        clearMsgs();
-
-        if (!/^01\d{9}$/.test(phone)) {
-          showMsg("regMsg", "সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 01712345678)।", false);
-          return;
-        }
-        if (pass.length < 4) {
-          showMsg("regMsg", "পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।", false);
-          return;
-        }
-        if (pass !== rePass) {
-          showMsg("regMsg", "পাসওয়ার্ড ও রি-পাসওয়ার্ড মিলছে না।", false);
-          return;
-        }
-
-        const users = getUsers();
-        if (users[phone]) {
-          showMsg("regMsg", "এই নম্বরে ইতিমধ্যে অ্যাকাউন্ট আছে। লগইন করুন।", false);
-          return;
-        }
-
-        users[phone] = {
-          phone: phone,
-          pass: pass,
-          balance: 500,
-          adsCount: 0,
-          refCount: 0,
-          date: getToday(),
-          status: "pending",
-          completedTasks: []
-        };
-
-        saveUsers(users);
-        try {
-          localStorage.setItem(SESSION_KEY, phone);
-        } catch (err) {}
-
-        if (phoneInput) phoneInput.value = "";
-        if (passInput) passInput.value = "";
-        if (rePassInput) rePassInput.value = "";
-
-        showMsg("regMsg", "রেজিস্ট্রেশন সফল হয়েছে! ৫০০ টাকা বোনাস যুক্ত হয়েছে।", true);
-        renderApp();
-      };
-
-      window.handleLogin = function () {
-        const phoneInput = document.getElementById("logPhone");
-        const passInput = document.getElementById("logPass");
-
-        const phone = phoneInput ? phoneInput.value.trim() : "";
-        const pass = passInput ? passInput.value : "";
-
-        clearMsgs();
-
-        if (!phone || !pass) {
-          showMsg("logMsg", "মোবাইল নম্বর এবং পাসওয়ার্ড দিন।", false);
-          return;
-        }
-
-        const users = getUsers();
-        if (users[phone] && users[phone].pass === pass) {
-          try {
-            localStorage.setItem(SESSION_KEY, phone);
-          } catch (err) {}
-          if (passInput) passInput.value = "";
-          renderApp();
-        } else {
-          showMsg("logMsg", "মোবাইল নম্বর বা পাসওয়ার্ড সঠিক নয়।", false);
-        }
-      };
-
-      window.logout = function () {
-        if (adInterval) {
-          clearInterval(adInterval);
-          adInterval = null;
-        }
-        const overlay = document.getElementById("adOverlay");
-        if (overlay) overlay.classList.add("hidden");
-
-        try {
-          localStorage.removeItem(SESSION_KEY);
-        } catch (err) {}
-        renderApp();
-      };
-
-      window.switchTabNav = function (tabName) {
-        const navItems = document.querySelectorAll("#bottomNav .nav-item");
-        const tabContents = document.querySelectorAll("#dashSection .tab-content");
-
-        navItems.forEach((btn) => {
-          btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
-        });
-
-        tabContents.forEach((sec) => {
-          sec.classList.toggle("hidden", sec.id !== "tab-" + tabName);
-        });
-
-        if (tabName === "withdraw") {
-          renderHistory();
-        }
-      };
-
-      window.copyRefLink = function () {
-        let currentPhone = "";
-        try {
-          currentPhone = localStorage.getItem(SESSION_KEY) || "";
-        } catch (err) {}
-        if (!currentPhone) return;
-
-        const baseUrl = window.location.href.split("?")[0];
-        const refUrl = baseUrl + "?ref=" + encodeURIComponent(currentPhone);
-
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-          navigator.clipboard.writeText(refUrl)
-            .then(() => alert("রেফার লিংক কপি হয়েছে!"))
-            .catch(() => prompt("নিচের রেফার লিংকটি কপি করুন:", refUrl));
-        } else {
-          prompt("নিচের রেফার লিংকটি কপি করুন:", refUrl);
-        }
-      };
-
-      window.startAdTask = function (type, index) {
-        if (adInterval) return;
-
-        let currentPhone = "";
-        try {
-          currentPhone = localStorage.getItem(SESSION_KEY) || "";
-        } catch (err) {}
-
-        const users = getUsers();
-        const user = users[currentPhone];
-        if (!user) return;
-
-        const today = getToday();
-        if (user.date !== today) {
-          user.date = today;
-          user.adsCount = 0;
-          saveUsers(users);
-        }
-
-        const completed = Array.isArray(user.completedTasks) ? user.completedTasks : [];
-
-        if (type === "welcome" && completed.includes("welcome")) {
-          alert("আপনি ইতিমধ্যেই Welcome Bonus ক্লেম করেছেন।");
-          return;
-        }
-        if (type === "bonus" && completed.includes("bonus_" + today)) {
-          alert("আজকের বোনাস ইতিমধ্যে কালেক্ট করেছেন।");
-          return;
-        }
-        if (type === "video" && Number(user.adsCount || 0) >= 10) {
-          alert("দৈনিক ১০টি ভিডিওর লিমিট শেষ হয়েছে।");
-          return;
-        }
-
-        currentTaskType = type;
-
-        const titleEl = document.getElementById("adOverlayTitle");
-        if (titleEl) {
-          if (type === "video" && index) {
-            titleEl.textContent = "Watch Video #" + index + " চলছে...";
-          } else if (type === "welcome") {
-            titleEl.textContent = "Welcome Bonus যাচাই চলছে...";
-          } else {
-            titleEl.textContent = "বোনাস জিতুন যাচাই চলছে...";
-          }
-        }
-
-        const overlay = document.getElementById("adOverlay");
-        const timerNum = document.getElementById("adTimerCount");
-
-        let sec = 30;
-        if (timerNum) timerNum.textContent = String(sec);
-        if (overlay) overlay.classList.remove("hidden");
-
-        adInterval = setInterval(() => {
-          sec -= 1;
-          if (timerNum) timerNum.textContent = String(Math.max(0, sec));
-
-          if (sec <= 0) {
-            clearInterval(adInterval);
-            adInterval = null;
-            if (overlay) overlay.classList.add("hidden");
-            completeAdTask();
-          }
-        }, 1000);
-      };
-
-      function completeAdTask() {
-        let currentPhone = "";
-        try {
-          currentPhone = localStorage.getItem(SESSION_KEY) || "";
-        } catch (err) {}
-
-        const users = getUsers();
-        const user = users[currentPhone];
-        if (!user) return;
-
-        const today = getToday();
-        if (user.date !== today) {
-          user.date = today;
-          user.adsCount = 0;
-        }
-
-        if (!Array.isArray(user.completedTasks)) {
-          user.completedTasks = [];
-        }
-
-        if (currentTaskType === "welcome") {
-          if (!user.completedTasks.includes("welcome")) {
-            user.completedTasks.push("welcome");
-            user.balance = Number(user.balance || 0) + 50;
-          }
-        } else if (currentTaskType === "bonus") {
-          const bonusKey = "bonus_" + today;
-          if (!user.completedTasks.includes(bonusKey)) {
-            user.completedTasks.push(bonusKey);
-            user.balance = Number(user.balance || 0) + 50;
-          }
-        } else if (currentTaskType === "video") {
-          if (Number(user.adsCount || 0) < 10) {
-            user.adsCount = Number(user.adsCount || 0) + 1;
-            user.balance = Number(user.balance || 0) + 25;
-          }
-        }
-
-        saveUsers(users);
-        renderApp();
-        alert("৩০ সেকেন্ড পূর্ণ হয়েছে! আপনার ব্যালেন্সে টাকা যোগ হয়েছে।");
-      }
-
-      window.requestWithdraw = function () {
-        let currentPhone = "";
-        try {
-          currentPhone = localStorage.getItem(SESSION_KEY) || "";
-        } catch (err) {}
-
-        const users = getUsers();
-        const user = users[currentPhone];
-        if (!user) return;
-
-        if (user.status !== "active") {
-          showMsg("withMsg", "উইথড্র করতে আগে অ্যাকাউন্ট অ্যাক্টিভ (৳৫২৫) করুন।", false);
-          return;
-        }
-
-        const methodEl = document.getElementById("wMethod");
-        const phoneEl = document.getElementById("wPhone");
-        const amountEl = document.getElementById("wAmount");
-
-        const method = methodEl ? methodEl.value : "bKash";
-        const targetPhone = phoneEl ? phoneEl.value.trim() : "";
-        const amount = amountEl ? Number(amountEl.value) : 0;
-
-        if (!/^01\d{9}$/.test(targetPhone)) {
-          showMsg("withMsg", "সঠিক ১১ ডিজিটের রিসিভার নম্বর দিন।", false);
-          return;
-        }
-        if (!amount || amount < 100 || amount > Number(user.balance || 0)) {
-          showMsg("withMsg", "ব্যালেন্স অপর্যাপ্ত অথবা ন্যূনতম ১০০ টাকা তুলুন।", false);
-          return;
-        }
-
-        user.balance = Number(user.balance || 0) - amount;
-        saveUsers(users);
-
-        const withdraws = getWithdraws();
-        withdraws.unshift({
-          id: Date.now(),
-          phone: currentPhone,
-          method: method,
-          target: targetPhone,
-          amount: amount,
-          status: "pending",
-          time: new Date().toLocaleString()
-        });
-        saveWithdraws(withdraws);
-
-        if (phoneEl) phoneEl.value = "";
-        if (amountEl) amountEl.value = "";
-
-        renderApp();
-        renderHistory();
-        showMsg("withMsg", "উইথড্র রিকোয়েস্ট সফলভাবে জমা হয়েছে।", true);
-      };
-            function renderHistory() {
-        let currentPhone = "";
-        try {
-          currentPhone = localStorage.getItem(SESSION_KEY) || "";
-        } catch (err) {}
-
-        const historyList = document.getElementById("historyList");
-        if (!historyList) return;
-
-        const myWithdraws = getWithdraws().filter((item) => item.phone === currentPhone);
-        if (!myWithdraws.length) {
-          historyList.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:13px; padding:15px;">কোনো উইথড্র রেকর্ড নেই।</div>';
-          return;
-        }
-
-        historyList.innerHTML = myWithdraws
-          .map((w) => {
-            const st = w.status || "pending";
-            const badgeClass = st === "approved" ? "badge-active" : st === "rejected" ? "badge-rejected" : "badge-pending";
-            const badgeText = st === "approved" ? "সফল" : st === "rejected" ? "বাতিল" : "পেন্ডিং";
-            return `
-              <div class="hist-card">
-                <div>
-                  <strong>৳${Number(w.amount || 0)}</strong> (${String(w.method || "")})<br/>
-                  <span style="font-size:11px; color:#94a3b8;">নম্বর: ${String(w.target || "")} • ${String(w.time || "")}</span>
-                </div>
-                <span class="badge ${badgeClass}">${badgeText}</span>
-              </div>
+        statusBox.style.display = 'none';
+        loader.style.display = 'block';
+
+        setTimeout(() => {
+            loader.style.display = 'none';
+            
+            const trackingId = 'BD-REP-' + Math.floor(100000 + Math.random() * 900000);
+            const time = new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+
+            const newReport = {
+                scammerNumber,
+                service,
+                scamType,
+                details,
+                victimName,
+                fatherName,
+                victimPhone,
+                victimNid,
+                victimAddress,
+                lostAmount,
+                trxId,
+                evidenceName,
+                trackingId,
+                time
+            };
+
+            reports.unshift(newReport);
+            localStorage.setItem('scamReportsDetailed', JSON.stringify(reports));
+
+            statusMessage.innerHTML = `
+                <strong>ট্র্যাকিং আইডি:</strong> ${trackingId}<br>
+                <strong>ভুক্তভোগী:</strong> ${victimName} (${victimPhone})<br>
+                <strong>ঠিকানা:</strong> ${victimAddress}<br>
+                <strong>অভিযুক্ত নম্বর:</strong> ${scammerNumber} (${service})<br>
+                <strong>খোয়া যাওয়া অর্থ:</strong> ${lostAmount} টাকা (TrxID: ${trxId})<br>
+                <strong>প্রমাণপত্র:</strong> ${evidenceName}<br>
+                তথ্যটি ডেমো ডেটাবেজে সংরক্ষিত হয়েছে।
             `;
-          })
-          .join("");
-      }
+            statusBox.style.display = 'block';
+            
+            form.reset();
+            renderReports();
+        }, 1000);
+    });
 
-      function renderActiveTasks(user) {
-        const container = document.getElementById("videoTasksContainer");
-        if (!container) return;
+    function renderReports() {
+        if (reports.length === 0) return;
+        reportList.innerHTML = '';
+        reports.forEach(rep => {
+            const div = document.createElement('div');
+            div.className = 'report-item';
+            div.innerHTML = `
+                <strong>অভিযুক্ত:</strong> ${rep.scammerNumber} (${rep.service})<br>
+                <strong>ভুক্তভোগী:</strong> ${rep.victimName} | <strong>নম্বর:</strong> ${rep.victimPhone}<br>
+                <strong>ঠিকানা:</strong> ${rep.victimAddress}<br>
+                <strong>ক্ষতি:</strong> ${rep.lostAmount} টাকা | <strong>TrxID:</strong> ${rep.trxId}
+                <span>ট্র্যাকিং: ${rep.trackingId} | সময়: ${rep.time}</span>
+            `;
+            reportList.appendChild(div);
+        });
+    }
+</script>
 
-        const today = getToday();
-        if (user.date !== today) {
-          user.date = today;
-          user.adsCount = 0;
-          const allUsers = getUsers();
-          if (allUsers[user.phone]) {
-            allUsers[user.phone] = user;
-            saveUsers(allUsers);
-          }
-        }
-
-        const completed = Array.isArray(user.completedTasks) ? user.completedTasks : [];
-        const hasWelcome = completed.includes("welcome");
-        const hasBonus = completed.includes("bonus_" + today);
-
-        const welcomeBtn = document.getElementById("taskWelcomeBtn");
-        if (welcomeBtn) {
-          welcomeBtn.disabled = hasWelcome;
-          welcomeBtn.textContent = hasWelcome ? "Claimed" : "Claim";
-        }
-
-        const bonusBtn = document.getElementById("taskBonusBtn");
-        if (bonusBtn) {
-          bonusBtn.disabled = hasBonus;
-          bonusBtn.textContent = hasBonus ? "Claimed" : "Claim";
-        }
-
-        let html = "";
-        const watchedCount = Number(user.adsCount || 0);
-        for (let i = 1; i <= 10; i++) {
-          const isWatched = i <= watchedCount;
-          html += `
-            <div class="task-item">
-              <div class="task-info">
-                <h4>Watch Video #${i}</h4>
-                <p>৩০ সেকেন্ড কাউন্টডাউন দেখে আয় করুন</p>
-                <div class="task-reward">+৳25.00</div>
-              </div>
-              <button class="task-btn" type="button" onclick="startAdTask('video', ${i})" ${isWatched ? "disabled" : ""}>
-                ${isWatched ? "Watched" : "Watch"}
-              </button>
-            </div>
-          `;
-        }
-        container.innerHTML = html;
-      }
-
-      function renderActivationStatusUI(user) {
-        const actCard = document.getElementById("activationCard");
-        const actSubmitBtn = document.getElementById("actSubmitBtn");
-        if (!actCard) return;
-
-        if (user.status === "active") {
-          actCard.innerHTML = '<div style="text-align:center; color:#4ade80; font-weight:700; padding:6px;">আপনার অ্যাকাউন্ট Active আছে।</div>';
-          return;
-        }
-
-        const myReqs = getActivations().filter((r) => r.userPhone === user.phone);
-        const latestReq = myReqs[0];
-
-        if (latestReq && latestReq.status === "pending" && actSubmitBtn) {
-          actSubmitBtn.disabled = true;
-          actSubmitBtn.textContent = "Pending (অ্যাডমিন যাচাই করছেন)";
-          showMsg("actMsg", "আপনার পেমেন্ট স্ক্রিনশট Pending অবস্থায় আছে।", true);
-        } else if (actSubmitBtn) {
-          actSubmitBtn.disabled = false;
-          actSubmitBtn.textContent = "অ্যাক্টিভেশন রিকোয়েস্ট পাঠান";
-        }
-      }
-
-      function renderApp() {
-        const adminSec = document.getElementById("adminSection");
-        if (adminSec && !adminSec.classList.contains("hidden")) {
-          return;
-        }
-
-        let currentPhone = "";
-        try {
-          currentPhone = localStorage.getItem(SESSION_KEY) || "";
-        } catch (err) {}
-
-        const authSec = document.getElementById("authSection");
-        const dashSec = document.getElementById("dashSection");
-        const bottomNav = document.getElementById("bottomNav");
-        const topLogout = document.getElementById("topLogout");
-
-        if (!currentPhone) {
-          if (authSec) authSec.classList.remove("hidden");
-          if (dashSec) dashSec.classList.add("hidden");
-          if (bottomNav) bottomNav.classList.add("hidden");
-          if (topLogout) topLogout.classList.add("hidden");
-          return;
-        }
-
-        const users = getUsers();
-        const user = users[currentPhone];
-        if (!user) {
-          try {
-            localStorage.removeItem(SESSION_KEY);
-          } catch (err) {}
-          if (authSec) authSec.classList.remove("hidden");
-          if (dashSec) dashSec.classList.add("hidden");
-          if (bottomNav) bottomNav.classList.add("hidden");
-          if (topLogout) topLogout.classList.add("hidden");
-          return;
-        }
-
-        if (authSec) authSec.classList.add("hidden");
-        if (dashSec) dashSec.classList.remove("hidden");
-        if (bottomNav) bottomNav.classList.remove("hidden");
-        if (topLogout) topLogout.classList.remove("hidden");
-
-        const balEl = document.getElementById("uBalance");
-        const adsEl = document.getElementById("uAds");
-        const refsEl = document.getElementById("uRefs");
-        const statusEl = document.getElementById("uStatusText");
-        const refLinkEl = document.getElementById("uRefLink");
-        const proPhoneEl = document.getElementById("proPhone");
-        const proIdEl = document.getElementById("proId");
-        const proBadgeEl = document.getElementById("proBadge");
-
-        const statusLabel =
-          user.status === "active"
-            ? "Active"
-            : user.status === "blocked"
-            ? "Blocked"
-            : user.status === "rejected"
-            ? "Rejected (পুনরায় আবেদন করুন)"
-            : "Pending Activation";
-
-        if (balEl) balEl.textContent = String(Number(user.balance || 0));
-        if (adsEl) adsEl.textContent = String(Number(user.adsCount || 0));
-        if (refsEl) refsEl.textContent = String(Number(user.refCount || 0));
-        if (statusEl) statusEl.textContent = "স্ট্যাটাস: " + statusLabel;
-        if (refLinkEl) refLinkEl.value = window.location.href.split("?")[0] + "?ref=" + encodeURIComponent(user.phone);
-
-        if (proPhoneEl) proPhoneEl.textContent = user.phone;
-        if (proIdEl) proIdEl.textContent = "UID" + String(user.phone).slice(-6);
-        if (proBadgeEl) {
-          proBadgeEl.textContent = "স্ট্যাটাস: " + statusLabel;
-          proBadgeEl.className = "badge " + (user.status === "active" ? "badge-active" : user.status === "rejected" || user.status === "blocked" ? "badge-rejected" : "badge-pending");
-        }
-
-        renderActivationStatusUI(user);
-        renderActiveTasks(user);
-      }
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", renderApp);
-      } else {
-        renderApp();
-      }
-    })();
-  </script>
 </body>
-</html>
+  </html>
+  
